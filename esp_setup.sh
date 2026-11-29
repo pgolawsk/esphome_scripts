@@ -18,6 +18,7 @@
 # FLUX, 20260511, Slimmed 6 PROD upgrade commands to use 2_PROD/ paths (per BACKLOG item 25) — old DEV-style filenames mapped to current PROD equivalents
 # FLUX, 20260511, Fixed dead references — esp12f_THICDV2lbd_BCDar→0_DEV/esp12f_dev.yaml (TestSwitch2 superset); miniss_dev.yaml→0_DEV/miniss_dev.yml (correct ext); commented obsolete esp12f_TH2L_SA.yaml in OPTIONAL section
 # FLUX, 20261129, added esp12f-26 (Bedroom, flat) run line on 0_DEV/esp12f_TH_S.yaml — temporary SHT30 device
+# FLUX, 20261129, renamed esp12f-26 → esp12f-26f (f = flat site, like esp32-36f)
 
 #TODO: Read more complicated AIQ measurement on https://github.com/nkitanov/iaq_board
 #TODO: Read about speaker with PAM8403 (amplifier) connection to ESP826 on: https://www.instructables.com/MQTT-Audio-Notifier-for-ESP8266-Play-MP3-TTS-RTTL/
@@ -133,7 +134,7 @@ esphome run 2_PROD/esp12f-25_AquariumWindow.yaml --device 192.168.x.x      # ali
 
 # TEST devices
 esphome -s devicename esp12f-29 -s updates 30s -s room Test -s mqtt_location measures -s mqtt_room test run esp12f_dev.yaml --device 192.168.x.x
-esphome -s devicename esp12f-26 -s updates 30s -s room Bedroom -s mqtt_location flat -s mqtt_room bedroom run 0_DEV/esp12f_TH_S.yaml --device 192.168.x.x  # temporary SHT30 humidity logger (winter)
+esphome -s devicename esp12f-26f -s updates 30s -s room Bedroom -s mqtt_location flat -s mqtt_room bedroom run 0_DEV/esp12f_TH_S.yaml --device 192.168.x.x  # temporary SHT30 humidity logger (winter)
 #esphome -s devicename esp12f-28 -s updates 30s -s room TestSwitch  -s mqtt_location measures -s mqtt_room test_switch run esp12f_THI2lbd_SBar.yaml --device 192.168.x.x
 esphome -s devicename esp12f-28 -s updates 30s -s room TestSwitch2 -s mqtt_location measures -s mqtt_room test_switch2 run 0_DEV/esp12f_dev.yaml --device 192.168.x.x   # was esp12f_THICDV2lbd_BCDar.yaml — superseded by reference DEV template
 
