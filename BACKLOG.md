@@ -138,6 +138,21 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 **Findings (2026-11-07, FLUX, Loki 30d + `epaper_spi.cpp` in installed 2026.8.2):** not a double power-off. `EPaperBase::update()` logs this error when a previous update is still in progress (`POWER_OFF` is the last phase of a running refresh); the second update is skipped. Harmless: one refresh is dropped, nothing else. 22 occurrences, all 2026-10-16..19, none before or since; the config did not change in that period. Part of them fall on a 5-minute cadence (hypothesis, not verified: `display_updates_manual_cycle_delay: 5min` or the manual Next/Refresh buttons overlapping a running refresh).
 **Status:** ✅ done 2026-11-07 — explained, no fix needed.
 
+### 89. esp32-36f (Salon, flat) AHT21 calibration vs GZAIR PT02 — fit on a week of data
+
+**Where:** `0_DEV/esp32c6_dev.yaml:153` (`sensors/temp_hum_aht2x.yaml`, offsets `-3.3` / `+8.5` set by Pawelo 20260116; run line `esp_upgrade.sh:138`). The AHT21 sits on the ENS160 board (heated MOX) and feeds the ENS160 compensation.
+**What:** Pawelo treats the PT02 as the reference ("PT02 has correct readings; calibrate by it", 2026-11-30). One spot point (2026-11-30 ~22:45: PT02 23 °C / 29 %, raw AHT21 ≈28.4 °C / ≈20.9 %) shows T +5.4 °C and RH −8 % raw error. Absolute humidity agrees (5.8 vs 5.95 g/m³), so the error looks like self-heating, not RH sensing; a fixed additive RH offset then misreads dry and humid air (raw 28 °C / 35 % → old 43.5 %, VP rescale 48.3 %). RH accuracy matters for the Smartmi 3 humidifier (arrives 02–03.12).
+**Draft (local only):** commit `aba04b4` — optional `hum_vp_comp` in `sensors/temp_hum_aht2x.yaml` (Jinja default false; RH rescaled to corrected T at constant vapour pressure, via `id(temp).get_raw_state()`), and `esp32c6_dev.yaml` `temp_offset: -5.4, hum_offset: 0.0, hum_vp_comp: true`, version 20261130. Compiles on 2026.11.0. **Not pushed, not flashed** — on HOLD until the week fit (Pawelo/Larry, 2026-11-30).
+**Blocker:** no PT02 history (it lived on the npir6s HA, unavailable since the move). HAL is adding the PT02 to the ppi41 HA on 2026-11-30; collect until ~2026-12-07 so that RH 40–50 % (humidifier) is covered.
+**Plan:**
+1. Get the PT02 export from ppi41 HA (T + RH, CSV), path via Larry.
+2. Run `python tools/fit_aht21_vs_pt02.py <pt02.csv> prom` (needs numpy + pandas; see script docstring). It pulls esp32-36f raw T/RH (published − `-3.3`/`+8.5`) and chip T from Prometheus, aligns the stepwise PT02 on a 15-min grid (time-weighted, drops cells with PT02 silent >6 h), checks lag, breaks deviations down by day / 3-h block / room T / chip T / RH, and fits T and RH separately with a chronological holdout (train 5 d, test 2 d): T const / linear / +chip T / quadratic; RH additive / linear / linear+T / VP rescale (+offset, ×gain), plus an oracle VP rescale on PT02 T.
+3. Pick by test RMSE/MAE; amend or replace `aba04b4` with the chosen formula; compile; report the table to Larry.
+4. Flash esp32-36f only after Pawelo approves in the FLUX session.
+**Watch-outs:** the raw derivation assumes the 20260116 offsets were on the device for the whole window — if anything gets flashed to esp32-36f before the fit, split the window at the flash time. Hardware option for Pawelo: move or shield the AHT21 away from the ENS160.
+**Effort:** M
+**Severity:** Minor
+
 ---
 
 ## C. esphome_min_version drift & central source
