@@ -426,8 +426,8 @@ The test: Every changed line should trace directly to the user's request.
 **Define success criteria. Loop until verified.**
 
 Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+- "Add a sensor" → "`esphome config`, then `esphome compile` on one device of that board family"
+- "Fix the bug" → "Reproduce it with `esphome config`/`compile` or device logs first, then confirm it is gone"
+- "Refactor an include" → "Compile one device per touched board family before and after"
 
 For multi-step tasks, state the verification for each step.

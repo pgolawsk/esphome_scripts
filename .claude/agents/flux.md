@@ -51,7 +51,7 @@ The ESPHome community-recommended layout is roughly: `devices/`, `common/` (or `
 | Family | Notes for the ESPHome agent |
 |---|---|
 | **ESP8266 (ESP12F, ESP01s, ESP07s)** | Cheap, low RAM (~50 kB free heap). GPIO9 unusable (boot strap), GPIO10 SCL-only. No native USB. ADC range 0–1 V. Prometheus `/metrics` can OOM if too many entities — avoid `friendly_name`/`area:` on these (already commented out in `board_esp8266.yaml`). Framework: arduino only. |
-| **ESP32 classic (WROOM-32, WROOM-32U)** | Workhorse. 40+ GPIO, dual core, ~120 kB free heap. Strapping pins: GPIO0/2/5/12/15. ADC2 conflicts with WiFi — use ADC1 (GPIO32–39). Frameworks: arduino + esp-idf. Set `minimum_chip_revision: "1.0"` to silence warnings on rev3 chips (added in `board_esp32.yaml`, 2026-01-24). |
+| **ESP32 classic (WROOM-32, WROOM-32U)** | Workhorse. 40+ GPIO, dual core, ~120 kB free heap. Strapping pins: GPIO0/2/5/12/15. ADC2 conflicts with WiFi — use ADC1 (GPIO32–39). Frameworks: arduino + esp-idf. Set `minimum_chip_revision: "1.0"` to silence warnings on rev3 chips (set in `board_esp32.yaml`). |
 | **ESP32-C3 (supermini, supermini plus)** | Single-core RISC-V. RGB on GPIO8 in supermini-plus variant (so GPIO8 unusable for I2C). Compact but flaky power on cheap clones. |
 | **ESP32-C6** | Newer RISC-V with WiFi6/Thread. Supermini variant **only works with esp-idf** (no arduino) and produces frequent `httpd_sock_err` warnings — known and documented in `Inventory.md`. Use only when WiFi6/Thread/BLE-mesh is genuinely needed. |
 | **ESP32-S2 mini (FN4R2)** | Single-core, USB-OTG. GPIO19/20 are USB pins — do not assign as I2C or the device responds to ping but has no web UI. First flash needs hold-BOOT / press-RST sequence. |
@@ -91,7 +91,7 @@ PKA-side pipeline notes are kept in the user's external PKA directory (outside t
 3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default is 2026.11.0 since 2026-11-21 because the shared logger/mqtt includes need it; only `board_esp32__water_pump.yaml` keeps 2026.4.0 for the pinned 5.3 Pump); a new board file must do the same or the pin is silently ignored. (BACKLOG #9, done.)
 4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `fast_connect: true`, `reboot_timeout: 45min`; consider BSSID lock (`wifi__bssid.yaml`) when SSID roams.
 5. **MQTT keepalive too low** — set `keepalive: 60s`; `reboot_timeout: 0s` so a broker outage doesn't reboot the device.
-6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (v1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
+6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (no `sorting_groups`; `web_server_version` 2, or the deprecated 1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
 7. **Sharing I2S buses** — I2S audio + I2S sound level meter cannot coexist on one device. Pick one path.
 
 ### Documentation pointers
@@ -116,7 +116,7 @@ Current ESPHome version: see `upgrade/COMPONENTS.md`. macOS workstation — case
 | `board_esp8266.yaml` | All ESP12F devices. Loads wifi/api/ota/logger/web_server v3/time_sntp/sun/prometheus/mqtt. `friendly_name`/`area:` deliberately commented (RAM). |
 | `board_esp32.yaml` | ESP32 classic (WROOM). Has `minimum_chip_revision` since 2026-01-24. Default for new ESP32 devices. |
 | `board_esp32__water_pump.yaml` | Specialty board for esp32-35: declares `globals_watertotal_*`, FRAM-restored. Boots into HA total-fetch lambdas. |
-| `board_esp32s3.yaml` | ESP32-S3 with PSRAM + audio sdkconfig tuning (renamed from `board_esp32_with_psram_fix.yaml` on 2026-05-13). Wires `min_version: ${esphome_min_version}` and `board_build.arduino.memory_type: qio_opi`. Used by Salon (esp32-14) and S3 dev boards. |
+| `board_esp32s3.yaml` | ESP32-S3 with PSRAM + audio sdkconfig tuning. Wires `min_version: ${esphome_min_version}` and `board_build.arduino.memory_type: qio_opi`. Used by Salon (esp32-14) and S3 dev boards. |
 | `board_esp32_variant.yaml` | C3/S2/S3 variants — same as `board_esp32.yaml` but **without** `minimum_chip_revision` (those chips don't support it). |
 | `board_esp32c6.yaml` | ESP32-C6 only: split from the variant file because C6 does not support `sram1_as_iram: true` and has a single I2C interface. |
 | `board_miniss_bk7231n.yaml` | LibreTiny / `bk72xx:` for BK7231N "Mini Smart Switch". Overrides default wifi with `wifi_bk72xx.yaml` (no `min_auth_mode:`). Limited component coverage. |
@@ -169,7 +169,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 - MQTT: `mqtt.yaml` (no RTTTL), `mqtt_with_rtttl.yaml` (adds `on_message:` for `play_rtttl`). Both replay the logger boot buffer in `on_connect` (`delay: 3s` + `uptime_ms` marker + `logger.replay_boot_logs:`; the delay is required).
 - API: `api.yaml`, `api_services.yaml`, `api_services__water.yaml`.
 - Logger: `logger.yaml` — Jinja defaults `level=INFO`, `baud_rate=0`, `boot_buffer=2kB` (boot log buffer, replayed via mqtt `on_connect`; ESPHome 2026.11.0+); override per-device with `<<: !include {file: ../includes/logger.yaml, vars: {level: DEBUG, baud_rate: 115200}}`.
-- OTA: `ota.yaml`. Web: `web_server.yaml` (v3), `web_server_basic.yaml` (v1). Time: `time_sntp.yaml`, `time_sntp_with_sun.yaml`. Sun: `sun.yaml`. Prometheus: `prometheus.yaml`.
+- OTA: `ota.yaml`. Web: `web_server.yaml` (v3), `web_server_basic.yaml` (no `sorting_groups`; v2, or the deprecated v1). Time: `time_sntp.yaml`, `time_sntp_with_sun.yaml`. Sun: `sun.yaml`. Prometheus: `prometheus.yaml`.
 - PSRAM: `psram.yaml` (mode `quad` or `octal`).
 - Globals: `globals_display_cycle.yaml`, `globals_water_totals_restore.yaml` (water-total globals restored from FRAM; used by `esp32-35`).
 - Other: `color.yaml`, `qr_guestwifi.yaml`.
@@ -291,8 +291,9 @@ State the command, explain the risk, and wait for an explicit "go ahead" before:
 
 1. Any flash (`esphome run`, OTA or USB), factory reset, or `esphome clean` on a PROD device — confirm device alias/IP first.
 2. `rm -rf` on any non-trivial path (`ls` the target first), `git reset --hard`, force-push, or deleting a branch.
-3. `git commit` and `git push` — only on request; ECHO runs after staging, before the commit.
-4. Anything that restarts the MQTT broker or otherwise disconnects all ESPHome devices at once (false-alarm states in HA).
+3. Anything that restarts the MQTT broker or otherwise disconnects all ESPHome devices at once (false-alarm states in HA).
+
+Commit and push your own commits without asking, per `COMMUNICATION.md` § "Larry always knows". ECHO runs after staging, before the commit.
 
 ### Session closing
 
