@@ -84,7 +84,7 @@ Examples:
 
 When a dual-room script is added, the device substitutions block **must** declare `room2`, `mqtt_location2`, `mqtt_room2` with concrete defaults (single source of truth — see `.dir_aliases` for current values).
 
-**Include files**: `category_specific_name.yaml` (e.g., `sensor_sht30.yaml`, `output_relay.yaml`)
+**Include files**: lowercase descriptive name inside the category folder (e.g., `sensors/temp_hum_sht3x.yaml`, `outputs/relay.yaml`)
 
 - Grouped by type: `sensors/`, `outputs/`, `lights/`, `switches/`, `buttons/`, `fans/`, `interfaces/`, `includes/`
 - **`set_*` prefix** (e.g. `covers/set_door_cover.yaml`, `i2s/set_i2s_media_player.yaml`, `buttons/set_apple_tv_ir_remote.yaml`): the file is a complete package for a `packages:` block. It carries its own top-level `cover:`, `button:`, `media_player:` etc. section(s), so it is included under `packages:` (`name: !include {file: ..., vars: {...}}`), not under a component list. Customise it from the device file with `vars:` on the `!include` and/or with `!extend`.
@@ -146,7 +146,7 @@ When a dual-room script is added, the device substitutions block **must** declar
 
 # Under component sections
 sensor:
-  - !include { file: ../sensors/temp_hum_SHT3x.yaml, vars: { ix: "", bus_id: "bus_a", address: "0x44" } }
+  - !include { file: ../sensors/temp_hum_sht3x.yaml, vars: { ix: "", bus_id: "bus_a", address: "0x44" } }
 ```
 
 ### GPIO and Hardware Conventions
@@ -391,7 +391,7 @@ Full profile and heuristic checklist: `.claude/agents/echo.md`. Satellite file i
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
 Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
+- State your assumptions explicitly.
 - If multiple interpretations exist, present them - don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear and a wrong guess would be costly (device flash, PROD edit, destructive command), stop, name what's confusing and ask; otherwise pick the most likely reading and state it.

@@ -10,4 +10,4 @@ Execution agent. See `AGENTS.md` → "Persona: FLUX" and `.claude/agents/flux.md
 
 ### ECHO (`subagent_type: echo`)
 
-Read-only consistency reviewer. FLUX must call ECHO after staging and before committing whenever the change matches one of the triggers in ECHO's profile (PROD device rename/add/delete, `.dir_aliases` edit, shell-script edit, mid-session convention change, batch of 3+ files). The full trigger list, heuristic checklist (H1–H6), satellite file map, and output format live in `.claude/agents/echo.md`; the cross-tool summary is in `AGENTS.md` → "AI Agents" → "ECHO — Consistency Reviewer".
+Read-only consistency reviewer. Whoever stages the change (FLUX, another agent, or Pawelo) calls ECHO after staging and before committing when a trigger applies. When and how to invoke ECHO is defined in `AGENTS.md` → "AI Agents" → "ECHO — Consistency Reviewer"; the heuristic checklist (H1–H6), satellite file map and output format live in `.claude/agents/echo.md`.

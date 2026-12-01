@@ -71,14 +71,7 @@ The ESPHome community-recommended layout is roughly: `devices/`, `common/` (or `
 
 ### Upgrade hygiene (monthly cadence)
 
-1. `bash check_esphome_version.sh --check-only` (exit 10 = update available).
-2. `bash check_esphome_version.sh --auto` to upgrade.
-3. Update `upgrade/COMPONENTS.md` snapshot date and version table.
-4. Create `upgrade/ESPHOME_<new_version>.md` from previous as template; populate Breaking Changes / New Features (★★★/★★/★) / Positive Fixes / Devices to Reflash.
-5. Run pre-flight greps (`grep -rn "trigger_id\|FlushResult\|\.raw_state" ...`).
-6. `esphome compile` lowest-risk PROD device first.
-7. OTA-flash in priority order; observe 2–3 min for crashes/reboots after each.
-8. Mark device `Done` in the impact file.
+Follow `upgrade/SOP_upgrade.md` step by step; it is the single source, including two mandatory gates: refreshing the override symlink farm after every pip upgrade, and smoke-testing on the reference rigs before any PROD flash. Cadence check: `bash check_esphome_version.sh --check-only` (exit 10 = update available).
 
 Pin per-device with `esphome_min_version` substitution; the pin only fires if the corresponding board include has `min_version: ${esphome_min_version}`. All board includes wire it with a Jinja default (see each `includes/board_*.yaml`; values differ per board).
 
@@ -88,7 +81,7 @@ PKA-side pipeline notes are kept in the user's external PKA directory (outside t
 
 1. **Case-mismatch `!include` references** — works on macOS (case-insensitive APFS), fails on Linux/CI/Docker. Always preserve exact filename case.
 2. **Override-by-order silent breakage** — multiple `<<: !include` at root: first key wins, not last. Override include must come *before* the board include. (See `AGENTS.md` § YAML Override Mechanism.)
-3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default is 2026.11.0 since 2026-11-21 because the shared logger/mqtt includes need it; only `board_esp32__water_pump.yaml` keeps 2026.4.0 for the pinned 5.3 Pump); a new board file must do the same or the pin is silently ignored. (BACKLOG #9, done.)
+3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default 2026.11.0, because the shared logger/mqtt includes need it; only `board_esp32__water_pump.yaml` keeps 2026.4.0 for the pinned 5.3 Pump); a new board file must do the same or the pin is silently ignored.
 4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `fast_connect: true`, `reboot_timeout: 45min`; consider BSSID lock (`wifi__bssid.yaml`) when SSID roams.
 5. **MQTT keepalive too low** — set `keepalive: 60s`; `reboot_timeout: 0s` so a broker outage doesn't reboot the device.
 6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (no `sorting_groups`; `web_server_version` 2, or the deprecated 1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
@@ -114,7 +107,7 @@ Current ESPHome version: see `upgrade/COMPONENTS.md`. macOS workstation — case
 | File | Use when |
 |---|---|
 | `board_esp8266.yaml` | All ESP12F devices. Loads wifi/api/ota/logger/web_server v3/time_sntp/sun/prometheus/mqtt. `friendly_name`/`area:` deliberately commented (RAM). |
-| `board_esp32.yaml` | ESP32 classic (WROOM). Has `minimum_chip_revision` since 2026-01-24. Default for new ESP32 devices. |
+| `board_esp32.yaml` | ESP32 classic (WROOM). Has `minimum_chip_revision`. Default for new ESP32 devices. |
 | `board_esp32__water_pump.yaml` | Specialty board for esp32-35: declares `globals_watertotal_*`, FRAM-restored. Boots into HA total-fetch lambdas. |
 | `board_esp32s3.yaml` | ESP32-S3 with PSRAM + audio sdkconfig tuning. Wires `min_version: ${esphome_min_version}` and `board_build.arduino.memory_type: qio_opi`. Used by Salon (esp32-14) and S3 dev boards. |
 | `board_esp32_variant.yaml` | C3/S2/S3 variants — same as `board_esp32.yaml` but **without** `minimum_chip_revision` (those chips don't support it). |
@@ -144,16 +137,16 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 ### Sensor taxonomy (`sensors/`)
 
 - **Climate** — `temp_hum_sht3x`, `temp_hum_sht4x`, `temp_hum_aht2x`, `temp_hum_press_bme280[_calibrate_linear]`, `temp_hum_press_gas_bme680`, `temp_hum_press_gas_aqi_co2_voc_bme680` (BSEC2), `temp_hum_co2_scd40`.
-- **Air quality** — `tvoc_eco2_sgp30`, `tvoc_sgp30`, `tvoc_eco2_ens160`, `text_air_quality[_bme68x]`, `text_IAQ_accuracy_bme68x`.
+- **Air quality** — `tvoc_eco2_sgp30`, `tvoc_sgp30`, `tvoc_eco2_ens160`, `text_air_quality[_bme68x]`, `text_iaq_accuracy_bme68x`.
 - **Light** — `lux_bh1750`, `lux_tcs3472`, `lux_color_tcs3472`, `lux_uv_ltr390`.
-- **Power** — `current_power_voltage_INA226`, `current_power_voltage_INA3221`.
+- **Power** — `current_power_voltage_ina226`, `current_power_voltage_ina3221`.
 - **Distance** — `distance_hc-sr04`, `distance_vl53l0x`, `distance_ld2410`, `distance_ld2420`, `percentage_distance`.
 - **Presence** — `binary_presence_ld2410`, `binary_presence_ld2420`, `binary_gesture_apds9960`.
-- **Water** — `water_YF-B10`, `water_used_YF-B10`, `water_used_diff_YF-B10`, `water_total_diff_YF-B10`, `water_flow_diff_YF-B10`.
-- **Battery / power monitor** — `percentage_battery_lilygo_T5_47`, `voltage_battery_lilygo_T5_47`, `text_powered_from_lilygo_T5_47`.
+- **Water** — `water_yf-b10`, `water_used_yf-b10`, `water_used_diff_yf-b10`, `water_total_diff_yf-b10`, `water_flow_diff_yf-b10`.
+- **Battery / power monitor** — `percentage_battery_lilygo_t5_47`, `voltage_battery_lilygo_t5_47`, `text_powered_from_lilygo_t5_47`.
 - **Diagnostic** — `debug`, `debug_with_psram`, `temp_internal`, `uptime`, `uptime_boot`, `wifi_signal`, `wifi_strength`, `text_uptime`, `text_uptime_boot`, `text_version`, `text_wifi_info`, `text_firmware`.
 - **Sun** — `sun_azimuth`, `sun_elevation`, `text_sun_sunrise`, `text_sun_sunset`, `text_sun_direction`, `text_sun_time_of_day`.
-- **HA bridge** — `binary_HA_connected`, `binary_from_HA_sensor`, `binary_from_lux_sensor`, `value_mqtt_subscribe`, `text_mqtt_subscribe`.
+- **HA bridge** — `binary_ha_connected`, `binary_from_ha_sensor`, `binary_from_lux_sensor`, `value_mqtt_subscribe`, `text_mqtt_subscribe`.
 - **GPIO / inputs** — `binary_gpio`, `binary_button`, `binary_doorbell`, `binary_switch`, `binary_display_button[__pullup]`, `binary_select_cycle__pullup`, `binary_voice_assistant_button`, `binary_tag`.
 - **Joystick / encoder** — `joystick_ky-023`, `steps_ky-040`.
 
@@ -219,7 +212,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 ### Pre-commit & lint setup
 
 - `.yamllint`: `extends: default`, `line-length: disable`, `key-duplicates: disable` (intentional — the override-by-order pattern needs duplicate `<<:` keys), `truthy.check-keys: false`, `indentation.indent-sequences: whatever`.
-- `.pre-commit-config.yaml`: `check-yaml --unsafe` (intentional — `!secret`, `!include`, `!lambda` custom tags), trailing-whitespace, end-of-file-fixer, large-file (5 MB), merge-conflict, case-conflict, `detect-private-key` (secret layer), executables-have-shebangs; yamllint; `ggshield secret scan`; `gitleaks`.
+- `.pre-commit-config.yaml`: `check-yaml --unsafe` (intentional — `!secret`, `!include`, `!lambda` custom tags), trailing-whitespace, end-of-file-fixer, large-file (5 MB), merge-conflict, case-conflict, `detect-private-key` (secret layer), executables-have-shebangs, shebang-scripts-are-executable; yamllint; `ggshield secret scan`; `gitleaks`; local hooks `yaml-include-resolve`, `yaml-merge-syntax`, `yaml-shape`.
 - `.gitignore`: `secrets.yaml`, `.venv`, `.esphome/`, `*.bin`, `__pycache__`, IDE/OS artefacts.
 
 ---

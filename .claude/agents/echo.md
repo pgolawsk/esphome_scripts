@@ -30,7 +30,7 @@ For single-file quick fixes with no satellite relationship and no convention cha
 
 ## Heuristic Checklist
 
-For each changed file, work through these checks in order. Stop at the first match per file, but continue through the full list across all files — do not short-circuit.
+For each changed file, run every check below whose trigger matches (a renamed PROD file can hit both H1 and H6), across all files in the batch.
 
 ### H1 — Device renamed, added, or deleted
 
