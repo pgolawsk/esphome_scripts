@@ -244,10 +244,10 @@ update_interval: $updates
 
 ## YAML Override Mechanism
 
-ESPHome ships a custom YAML loader (`yaml_util.py`, function `construct_yaml_map`, lines 187-290). If the user keeps an ESPHome source clone as a sibling to this repo, the file resolves at `../esphome/esphome/yaml_util.py`; otherwise consult the upstream source on GitHub (`https://github.com/esphome/esphome`). This loader implements the YAML 1.1 merge-key spec and behaves differently from a default PyYAML loader. Two rules are load-bearing for this repo:
+ESPHome ships a custom YAML loader (`yaml_util.py`, function `construct_yaml_map`). If the user keeps an ESPHome source clone as a sibling to this repo, the file resolves at `../esphome/esphome/yaml_util.py`; otherwise consult the upstream source on GitHub (`https://github.com/esphome/esphome`). This loader implements the YAML 1.1 merge-key spec and behaves differently from a default PyYAML loader. Two rules are load-bearing for this repo:
 
-1. **Plain duplicate top-level keys raise an error.** The loader (line 228-234) rejects any YAML mapping that declares the same key twice as a plain key. There are no plain duplicate top-level keys anywhere in this repo — only `<<:` merge keys.
-2. **Multiple `<<: !include` entries at document root resolve first-key-wins.** When several merge-key includes appear in the same mapping, the loader (lines 266-286) processes them in source order. For each merged key:
+1. **Plain duplicate top-level keys raise an error.** The loader rejects any YAML mapping that declares the same key twice as a plain key. There are no plain duplicate top-level keys anywhere in this repo — only `<<:` merge keys.
+2. **Multiple `<<: !include` entries at document root resolve first-key-wins.** When several merge-key includes appear in the same mapping, the loader processes them in source order. For each merged key:
    - if the key is already present, **keep the existing value, do not override**;
    - otherwise, add it.
 
@@ -334,7 +334,7 @@ If `esphome compile` fails on a **pre-existing bug** not introduced by your chan
 
 ### External references
 
-- ESPHome loader source: `../esphome/esphome/yaml_util.py` (sibling clone, if present) — `construct_yaml_map`, lines 187-290. Fall back to upstream on GitHub when the clone is absent.
+- ESPHome loader source: `../esphome/esphome/yaml_util.py` (sibling clone, if present) — `construct_yaml_map`. Fall back to upstream on GitHub when the clone is absent.
 - Upgrade pipeline (PKA): kept in the user's external PKA directory; optional context, not required for in-repo execution.
 - ESPHome upgrade SOP: `upgrade/SOP_upgrade.md` — step-by-step procedure; `upgrade/COMPONENTS.md` — component inventory; `upgrade/ESPHOME_<version>.md` — per-release impact analysis. FLUX owns this workflow.
 - ESPHome packages docs: `https://esphome.io/components/packages.html`

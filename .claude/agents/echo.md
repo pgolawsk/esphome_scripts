@@ -41,7 +41,7 @@ Trigger: a file in `2_PROD/` is renamed, created, or deleted in the staged diff.
 ```
 For RENAME:
 [ ] .dir_aliases — alias entry present and filename matches new name?
-[ ] esp_upgrade.sh — PROD section (~line 100+) entry present and filename matches?
+[ ] esp_upgrade.sh — PROD device list entry present and filename matches?
 [ ] esp_setup.sh — if device appears in setup commands, filename matches?
 [ ] AGENTS.md — Device Aliases table (if device listed there), entry updated?
 [ ] README.md — if device is mentioned, updated?
