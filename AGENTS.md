@@ -9,7 +9,6 @@ This repository contains modular ESPHome YAML configurations for ESP devices (ES
 ./check_esphome_version.sh --check-only   # Exit 10 if update available
 ./check_esphome_version.sh --auto          # Auto-upgrade
 # Full upgrade SOP (impact analysis, compile sweep, reflash order): upgrade/SOP_upgrade.md
-# FLUX executes the upgrade procedure — see .claude/agents/flux.md → "Upgrade hygiene"
 
 # Flash a device — preferred form: shell alias (see Device Aliases table below)
 esp10            # PROD: flash esp12f-10 (Office) over OTA via esp12f-10.lan

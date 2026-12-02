@@ -185,7 +185,6 @@ sensor:
 
   # Water usage YF-B10 sensor
   # - !include {file: ../sensors/water_yf-b10.yaml, vars: {ix: "", gpio: "GPIO12"}}
-  # - !include {file: ../sensors/water_usage_YF-B10.yaml, vars: {ix: ""}}
 
   # Distance sensor
   # - !include {file: ../sensors/distance_ld2410.yaml, vars: {ix: "", sensor_name: "LD2410"}}
