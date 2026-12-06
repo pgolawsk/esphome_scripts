@@ -24,6 +24,10 @@ inbox/<TO>_TASK_<topic>__<attachment_name>.md
 
 At session start, work only on files prefixed with **your own** agent name; `LARRY_*` files are waiting for Larry — leave them alone.
 
+## Session close
+
+**Session close (Pawelo, 2026-12-06):** closing means nothing still needs work. Start your close procedure by listing open work (background tasks, watches, pending tests, follow-ups waiting on Pawelo or a device). Anything still useful or unfinished: don't kill it and don't close; tell Pawelo what is open and ask (keep open / let it finish / stop). Only then stop background work, **including the remote remainder on each device** (stopping a local `ssh` leaves the remote pipeline running): find it via `grep -l '<pattern>' /proc/[0-9]*/cmdline`, kill it, check `/proc/<pid>` is gone. Report "background: none left" in the debrief.
+
 ## Larry → Agent (incoming tasks)
 
 Examples:
