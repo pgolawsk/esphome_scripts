@@ -72,6 +72,7 @@
 # FLUX, 20260522, Promoted 0_DEV→2_PROD on ESPHome 2026.5.0 upgrade: nvm/fram_i2c (PR#14119) + epaper_spi display replace retired fram_pref/PR#4880 + waveshare_epaper; retained qr_guestwifi packages (BACKLOG #17)
 # FLUX, 20261008, bumped version: water totals zero-overwrite guard (sensors/water_yf-b10.yaml), explicit global writes in set/add_total_water services, on_client_connected HA fallback via set_total_pulses
 # FLUX, 20261107, esphome_max_version pinned to 2026.5.3 (was commented out at 2026.2, a PR#4880 fram_pref limit retired 20260522); documentation pin, no functional change
+# FLUX, 20261212, Wi-Fi resilience (task-watchdog reboots on weak link): mqtt idf_send_async (publish off the main loop), wifi power_save_mode none, SSID/BSSID visible in HA
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -79,7 +80,7 @@
 
 substitutions:
   devices: "ePaper Temperature and Humidity via SHTx30, Illuminance via BH1750, Water via YF-B10 G1"
-  version: "20261008"
+  version: "20261212"
   esphome_min_version: 2026.3.0  # worked on previous versions as well
   esphome_max_version: 2026.5.3 #! last version the local preferences.h override (esphome-overrides/, PR#14119 NVM/FRAM) is built against
 
@@ -131,6 +132,10 @@ substitutions:
 packages:
   qr_guestwifi: !include ../includes/qr_guestwifi.yaml
   fram: !include {file: ../includes/globals_water_totals_restore.yaml, vars: {restore: true}}
+  #! weak link (~-83 dBm): sync MQTT publish blocks the loop up to 10s > 5s task watchdog; send from the MQTT task instead
+  mqtt_async: {mqtt: {idf_send_async: true}}
+  #! modem sleep (power_save light, ESP32 default) loses frames at the edge of range
+  wifi_no_ps: {wifi: {power_save_mode: none}}
 
 # Include interfaces needed
 <<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
@@ -149,7 +154,7 @@ text_sensor:
   - !include ../sensors/text_uptime.yaml
   - !include ../sensors/text_uptime_boot.yaml
   - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
+  - !include {file: ../sensors/text_wifi_info.yaml, vars: {ssid_internal: "false"}}
 
   # DEBUG component
   - !include ../sensors/text_debug.yaml

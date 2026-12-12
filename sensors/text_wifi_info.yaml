@@ -4,6 +4,7 @@
 # Pawelo, 20221222, added $devicename to friendly names of those sensors
 # Pawelo, 20241116, added mac_address and scan_results, dns_address
 # Pawelo, 20251218, added power_save_mode - new in ESPHome 2025.12.0
+# FLUX, 20261212, ssid/bssid internal via ${ssid_internal | default("true")} so a device can expose the joined AP to HA
 
 platform: wifi_info
 ip_address:
@@ -13,11 +14,11 @@ ip_address:
 ssid:
   name: $room $devicename SSID
   icon: mdi:wifi
-  internal: true
+  internal: ${ssid_internal | default("true")}
 bssid:
   name: $room $devicename BSSID
   icon: mdi:wifi-settings
-  internal: true
+  internal: ${ssid_internal | default("true")}
 mac_address:
   name: $room $devicename MAC
   icon: mdi:access-point-network
