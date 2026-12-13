@@ -312,6 +312,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Where:** 11 PROD files. Same as item 20 but for `text_sensor:` block.
 **Suggested fix:** Same — `set_diagnostic_text_sensors.yaml` package.
 **Note (2026-12-12):** `text_wifi_info.yaml` takes an optional `ssid_internal` var (Pump esp32-35 passes `"false"`); the package must pass it through or the Pump loses its SSID/BSSID in HA.
+**Note (2026-12-13):** esp12f-25 AquariumWindow passes `ssid_internal: "false"` too (AP diagnostics); keep it for both devices.
 **Effort:** M
 **Severity:** Cosmetic
 

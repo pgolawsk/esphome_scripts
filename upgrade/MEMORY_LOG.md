@@ -44,6 +44,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-13 | 2026.11.3 | esp12f-11 Entrance_Entry, `fast_connect: false`, **flashed (PROD)** 10:51 | — | 38 484 B (47.0%) | 553 276 B (53.0%) | flash −928 B vs the 10:37 build |
 | 2026-12-13 | 2026.11.3 | esp32-14 Salon, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:31 | — | 132 635 B (38.8%) | 1 318 431 B (33.5%) | was 10.2; −8 B RAM / −1 912 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
 | 2026-12-13 | 2026.11.3 | esp32-36 Garage_Gate, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:34 | — | 114 996 B (35.8%) | 1 226 414 B (66.8%) | was 10.2; RAM = / −1 260 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
+| 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow + `text_wifi_info` (SSID/BSSID visible) + `debug_fragmentation`, **flashed (PROD)** 11:43 | — | 38 908 B (47.5%) | 552 352 B (52.9%) | +864 B RAM, +3 224 B flash vs the 10:32 build; `/metrics` 3 942 B / 30 series, complete (was 3 224 B / 24); fragmentation 3.0% ~1 min after boot |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 

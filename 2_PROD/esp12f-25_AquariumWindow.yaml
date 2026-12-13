@@ -41,6 +41,7 @@
 # FLUX, 20260512, Removed project_name substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20261213, Flashed on ESPHome 2026.11.3: fast_connect off (attic AP roaming: the saved BSSID kept the device on a weaker AP after restarts), boot log buffer + MQTT replay from the shared includes, MQTT account esp; version bumped
+# FLUX, 20261213, Wi-Fi diagnostics: SSID/BSSID visible (text_wifi_info ssid_internal false), heap fragmentation sensor (sensors/debug_fragmentation.yaml)
 
 # WARN: DO NOT ADD any more sensors as it will impact /metrics (prometheus) and in worst case brick the device
 # ! run with this command to override substitutions
@@ -83,7 +84,7 @@ text_sensor:
   # - !include ../sensors/text_uptime.yaml
   # - !include ../sensors/text_uptime_boot.yaml
   - !include ../sensors/text_version.yaml
-  # - !include ../sensors/text_wifi_info.yaml
+  - !include {file: ../sensors/text_wifi_info.yaml, vars: {ssid_internal: "false"}}  # SSID + BSSID visible in HA/Prometheus (AP diagnostics)
   # - !include ../sensors/text_firmware.yaml
 
   # DEBUG component
@@ -107,6 +108,7 @@ sensor:
 
   # DEBUG component
   - !include ../sensors/debug.yaml
+  - !include ../sensors/debug_fragmentation.yaml
 
   # Sun component
   # - !include ../sensors/sun_elevation.yaml

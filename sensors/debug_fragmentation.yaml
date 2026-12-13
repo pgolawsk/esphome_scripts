@@ -1,0 +1,8 @@
+---
+#* ESP debug information - heap fragmentation (%), ESP8266 and ESP32 only
+#! needs the debug interface (interfaces/debug.yaml); kept out of sensors/debug.yaml because BK72xx rejects this option
+# FLUX, 20261213, created for esp12f-25 Wi-Fi/heap diagnostics (second `platform: debug` entry next to sensors/debug.yaml)
+
+platform: debug
+fragmentation:
+  name: "$devicename Heap Fragmentation"
