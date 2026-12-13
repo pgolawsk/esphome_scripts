@@ -112,6 +112,15 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | **2026.11.3** | esp32-05 Shades_WinterGardenUpp, `sram1_as_iram: false`, **flashed (PROD)** 12:47 | ~2 min after boot | 197 504 B | 110 592 B | +10.6 kB heap, max block unchanged vs 8.2; RSSI −55 dBm; replay 1 388 B of 2 kB, 0 dropped |
 | 2026-12-13 | 2026.8.2 | esp32-06 Garden_Gateway (before flash) | long uptime | 209 660 B | 110 592 B | RSSI −67 dBm |
 | 2026-12-13 | **2026.11.3** | esp32-06 Garden_Gateway, TX 10 dB, **flashed (PROD)** 13:05 | ~1 min after boot | 213 496 B | 110 592 B | +3.8 kB heap; RSSI −66 dBm; replay 995 B, 0 dropped |
+| 2026-12-13 | 2026.11.3 | esp12f-10 Office, **recheck 13:48** | ~3 h (boot 10:45) | 31 592 B | 23 416 B | −1.4 kB / max block −5.6 kB vs right after flash; `/metrics` 3 841 B / 32 series, complete; RSSI −61 |
+| 2026-12-13 | 2026.11.3 | esp12f-11 Entrance_Entry, **recheck 13:48** | ~3 h (boot 10:52) | 31 632 B | 23 704 B | heap ≈ flat, max block −5.6 kB; RSSI −42 |
+| 2026-12-13 | 2026.11.3 | esp12f-15 Upstairs, **recheck 13:48** | ~3.3 h (boot 10:31) | 32 368 B | 25 952 B | −4.0 kB / max block −10.2 kB vs ~30 s sample; RSSI −63 |
+| 2026-12-13 | 2026.11.3 | esp12f-21 Underfloor, **recheck 13:48** | ~3 h (boot 10:52) | 32 592 B | 25 816 B | −0.8 kB / max block −3.3 kB; RSSI −53 |
+| 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow, **recheck 13:48** | ~2 h (boot 11:44) | 31 280 B | 23 160 B | fragmentation **16 %** (3 % ~1 min after boot); RSSI −84 (weakest) |
+| 2026-12-13 | 2026.11.3 | esp32-14 Salon, **recheck 13:48** | ~2.3 h (boot 11:32) | 164 868 B | 155 648 B | flat |
+| 2026-12-13 | 2026.11.3 | esp32-36 Garage_Gate, **recheck 13:48** | ~2.2 h (boot 11:35) | 171 044 B | 114 688 B | flat |
+| 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp, **recheck 13:48** | ~53 min (boot 12:55, 2nd flash) | 196 812 B | 110 592 B | flat; only failed sensor BH1750 luxU |
+| 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway, **recheck 13:48** | ~43 min (boot 13:05) | 213 456 B | 110 592 B | flat; no brownout since 13:05; RSSI −67 at TX 10 dB |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 
