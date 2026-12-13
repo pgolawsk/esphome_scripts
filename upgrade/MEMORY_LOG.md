@@ -35,6 +35,11 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-11-21 | **2026.11.0** | esp12f-21 Underfloor, boot buffer 2 kB, **flashed (PROD)** | ~1.5 min after boot (Prometheus) | 32 536 B | 25 264 B | +904 B free, −1 760 B max block vs 10.2 sample (max block is fragmentation-sensitive, recheck after ≥ 2 h). Static 37 988 B (46.4%) / 550 788 B. Replay in Loki OK (714 B, 0 dropped), stale crash dump gone |
 | 2026-11-07 | 2026.10.2 | esp12f-11 Entrance_Entry | — | 47.2% | 52.6% | % only |
 | 2026-11-21 | **2026.11.0** | esp12f-11 Entrance_Entry | — | 36 428 B (44.5%) | 552 124 B (52.9%) | compile only |
+| 2026-12-13 | **2026.11.3** | esp12f-15 Upstairs, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** | — | 38 480 B (47.0%) | 515 164 B (49.3%) | RAM = 11.0; flash −312 B vs 11.0 (fast_connect code dropped) |
+| 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** | — | 38 044 B (46.4%) | 549 128 B (52.6%) | first flash with the boot buffer (was 10.2) |
+| 2026-12-13 | 2026.11.3 | esp12f-21 Underfloor, boot buffer 2 kB, **flashed (PROD)** | — | 37 988 B (46.4%) | 551 596 B (52.8%) | RAM = 11.0, flash +808 B vs 11.0 |
+| 2026-12-13 | 2026.11.3 | esp12f-11 Entrance_Entry, boot buffer 2 kB, **flashed (PROD)** | — | 38 484 B (47.0%) | 554 204 B (53.1%) | first flash with the boot buffer (was 10.2) |
+| 2026-12-13 | 2026.11.3 | esp12f-10 Office, **boot buffer 1 kB**, `fast_connect: false`, **flashed (PROD)** | logger override `vars: {boot_buffer: "1kB"}` | 38 348 B (46.8%) | 557 780 B (53.4%) | −1 008 B RAM vs the 2 kB build (39 356 B); was 8.2 |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -78,8 +83,18 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-11-07 | 2026.10.2 | esp32-36 Garage_Gate | — | 169 444 B | 114 688 B | |
 | 2026-11-07 | 2026.10.2 | esp32-14 Salon | — | 151 444 B | 139 264 B | RAM 39.6% / flash 33.7% |
 | 2026-12-12 | 2026.5.3 | esp32-35 Pump_Garage, `idf_send_async` + `power_save_mode: none`, **flashed OTA** | ~70 s after boot (Prometheus 19:11:24) | 181 940 B | 110 592 B | HAL's 48 h minimum before the change: 104 KiB free / 44 KiB max block; water totals unchanged across the OTA (6494.77 / 10.56 L) |
+| 2026-12-13 | 2026.11.0 | esp12f-15 Upstairs (before flash) | long uptime | 32 872 B | 25 488 B | RSSI −77 dBm |
+| 2026-12-13 | **2026.11.3** | esp12f-15 Upstairs, `fast_connect: false`, **flashed (PROD)** | ~30 s after boot | 36 344 B | 36 192 B | early sample, not comparable yet; RSSI −77 → −61…−63 dBm (new AP); replay 714 B, 0 dropped |
+| 2026-12-13 | 2026.10.2 | esp12f-25 AquariumWindow (before flash) | long uptime | 32 320 B | 25 144 B | RSSI −80…−82 dBm |
+| 2026-12-13 | **2026.11.3** | esp12f-25 AquariumWindow, `fast_connect: false`, **flashed (PROD)** | ~20 s after boot | 36 936 B | 36 704 B | early sample; RSSI −79 dBm (no gain); replay 714 B, 0 dropped |
+| 2026-12-13 | 2026.11.0 | esp12f-21 Underfloor (before flash) | long uptime | 32 784 B | 25 480 B | |
+| 2026-12-13 | **2026.11.3** | esp12f-21 Underfloor, **flashed (PROD)** | ~1 min after boot | 33 904 B | 29 576 B | SHT3x + both DS18B20 report; replay 714 B, 0 dropped |
+| 2026-12-13 | 2026.10.2 | esp12f-11 Entrance_Entry (before flash) | long uptime | 32 160 B | 27 832 B | RSSI −86 dBm |
+| 2026-12-13 | **2026.11.3** | esp12f-11 Entrance_Entry, **flashed (PROD)** | ~1 min after boot | 34 960 B | 34 096 B | fast_connect still on, but the OTA invalidated the saved BSSID: RSSI −86 → −43 dBm; replay 714 B, 0 dropped |
+| 2026-12-13 | 2026.8.2 | esp12f-10 Office (before flash) | long uptime | 28 328 B | 23 704 B | `/metrics` 3 598 B, complete |
+| 2026-12-13 | **2026.11.3** | esp12f-10 Office, boot buffer 1 kB, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 32 968 B | 29 056 B | +4.6 kB heap vs 8.2; `/metrics` 3 841 B, complete; replay **789 B of 1 000, 0 dropped**; RSSI −65 dBm (unchanged) |
 
-esp12f-10 Office has no heap record on 2026.10.x (flash deferred). **Before flashing Office on 11.0, record its current heap and `/metrics` completeness from Prometheus, then flash, then record again after ≥ 2 h.**
+esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot).
 
 ## Experiment: boot log buffer (2026-11-21, esp12f-29)
 

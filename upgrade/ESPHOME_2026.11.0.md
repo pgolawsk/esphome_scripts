@@ -1,9 +1,10 @@
 # ESPHome 2026.11.0 — Upgrade Impact for esphome_scripts
 
-Covers changes from the installed version (**2026.10.2**) to **2026.11.0** (released 2026-11-18).
+Covers changes from **2026.10.2** to **2026.11.0** (released 2026-11-18), plus patch releases **2026.11.1–2026.11.3** (see "Patch releases 2026.11.1–2026.11.3").
 Use this file as a checklist when updating configs and reflashing devices.
 
-> **Installed version:** 2026.10.2 (in `.venv`). **2026.11.0 not installed yet** — analysis only (2026-11-21), no compile or flash done. Pawelo decides on the upgrade.
+> **Installed version:** 2026.11.3 (in `.venv`, since 2026-12-13). Previous: 2026.11.0 (2026-11-21), 2026.10.2.
+> *(original note, 2026-11-21)* 2026.10.2 (in `.venv`). **2026.11.0 not installed yet** — analysis only (2026-11-21), no compile or flash done. Pawelo decides on the upgrade.
 > **Sources:** [changelog 2026.11.0](https://esphome.io/changelog/2026.11.0.html), [release blog](https://esphome.io/blog/2026/11/18/esphome-2026-11/).
 > **Verification level:** the repo side is grep-verified. The ESPHome side was read through a web-fetch agent and is **partial**: the blog's "Breaking Changes" YAML section was not read, ~300 "All changes" entries were only partly read, and items tagged *[summary]* come from a model-extracted summary, not verbatim page text. Components with **no** changelog entry found in the read parts: `sht3xd`, `bh1750`, `scd4x`, `tcs34725`, `safe_mode`, `psram`. Absence of an entry is not proof of no change. Re-read the live pages before relying on exact wording or PR numbers.
 > **Source conflict:** `esp32_hosted` moves to esp_hosted 3.0.10 (changelog, #21394) or 3.1.0 (blog). Irrelevant here (no `esp32_hosted` in repo).
@@ -99,6 +100,33 @@ Example from esp12f-29, 2026-11-21: `Replaying boot logs (666 bytes used, 0 line
 4. If it works and heap allows: roll into the shared include for all boards (`includes/logger.yaml` is shared, so this is a multi-file change: `esphome compile` per family + ECHO). Pump (esp32-35, pinned 2026.5.3) is not in scope until it leaves 2026.5.3.
 
 **Observed behavior change (2026-11-21): I2C scan results are no longer visible at `level: INFO`.** On 2026.10.2 the ESP8266 (Arduino) I2C bus logged `Results from bus scan` / `Found device at address 0x..` with `ESP_LOGI` (`[I]`), visible at INFO (e.g. Underfloor `Found device at address 0x44`); ESP-IDF already used `ESP_LOGCONFIG`. In 2026.11.0 all platforms share `I2CBus::dump_scan_results_()` (`i2c.cpp`) using `ESP_LOGCONFIG` (`[C]`, visible only from DEBUG). Nothing is wrong with the sensors (rig 29 BH1750 reads fine, Underfloor SHT3x publishes). No config option restores it; a one-off `level: DEBUG` build shows the lines again. Pawelo accepted this as is. The same dump runs on every API client connect (`api_connection.cpp:460`), not at boot over MQTT.
+
+## Patch releases 2026.11.1–2026.11.3 (reviewed and rolled out 2026-12-13)
+
+Source: GitHub release notes `esphome/esphome` 2026.11.1 (2026-11-25), 2026.11.2 (2026-12-02), 2026.11.3 (2026-12-10), read verbatim via `gh release view`.
+
+- **Breaking changes affecting this repo: none.** The only breaking item is `sendspin` `static_delay_adjustable` default (11.2), not used.
+- Relevant fixes: `sht3xd` waits for the soft reset before measuring (11.2); ESP8266 `delay()` waits the full time (11.3); ESP8266 keeps interrupts enabled while saving preferences to flash (11.1); OTA rejects an ESP8266 web upload that lost bytes (11.1); `logger` `boot_log_level` default follows the global level (11.1; no effect here, `includes/logger.yaml` sets `INFO` explicitly); `wifi` preferences made once in `setup()` (11.3); `esp32` keeps overridden built-in components in the cached ESP-IDF component list (11.3).
+- 11.3 security note (orjson) concerns the Docker image with Device Builder only; the repo `.venv` has no `orjson`.
+- Override farm: `.preferences.h.upstream` / `.preference_backend.h.upstream` still differ from pip (already stale since 11.0). `refresh.sh` **not** run: only the pinned 2026.5.3 checkout (Pump, rig esp32-31) uses the farm.
+- Compile on 2026.11.3 (full `esphome compile`, 2026-12-13): all 2_PROD OK except `esp32-35_Pump_Garage` (expected: pinned 2026.5.3, built from `~/dev/esphome_scripts_2026.5.3`; from this repo it fails at config). 0_DEV sweep skipped on Pawelo's request. Sizes in `MEMORY_LOG.md`.
+- No smoke-test rigs at hand (esp12f-29 board runs as esp12f-26f, esp32-30 offline since 2026-11-21): Pawelo chose to start with the lowest-risk esp12f instead; esp12f-15 (already on 11.0) acted as the gate.
+
+### Rollout 2026-12-13 (ESP8266, OTA, all first try)
+
+| Device | From | Config change at this flash | Result |
+|--------|------|-----------------------------|--------|
+| esp12f-15 Upstairs | 11.0 | `fast_connect: false` (version 20261213) | OK; RSSI −77 → −62 dBm (re-picked AP) |
+| esp12f-25 AquariumWindow | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK; RSSI −80 → −79 dBm (no better AP there) |
+| esp12f-21 Underfloor | 11.0 | none (version unchanged) | OK; SHT3x + 2× DS18B20 report |
+| esp12f-11 Entrance_Entry | 10.2 | boot buffer from shared includes (version 20261213) | OK; RSSI −86 → −43 dBm (OTA invalidated the saved fast_connect BSSID) |
+| esp12f-10 Office | **8.2** | logger override `boot_buffer: "1kB"`, `fast_connect: false` (version 20261213) | OK; replay 789 B of 1 000, 0 dropped; `/metrics` complete (3 841 B); heap +4.6 kB vs 8.2 |
+
+All replays reached Loki with 0 lines dropped; no `[W]`/`[E]` at boot except Office's usual `sgp30: Compensation not possible yet` right after start. Heap/`/metrics` recheck after ≥ 2 h of uptime is open (`MEMORY_LOG.md`). MQTT account `esp` now on -25, -11, -10 (broker-side confirmation: Larry/HAL).
+
+`fast_connect` is now a Jinja var in `includes/wifi.yaml` (`${fast_connect | default(true)}`); device substitution `fast_connect: false` on -15, -25, -10. With a hidden SSID ESPHome's post-connect roaming is off (`check_roaming_()` returns on `get_hidden()`), so `false` re-picks the AP only at reconnect/reboot.
+
+**Still on older ESPHome:** esp32-05, esp32-06 (KI-2 OTA fallback, awaiting Pawelo's decision; drop their `esphome_min_version` pins at flash), esp32-14 Salon and esp32-36 Garage_Gate (10.2; on Pawelo's OK, Salon on site), esp32-39 Attic (no Loki/Prometheus data for 30 days), esp32-35 Pump (pinned 2026.5.3).
 
 ## Deprecations
 

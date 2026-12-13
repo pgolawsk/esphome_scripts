@@ -41,13 +41,15 @@
 # FLUX, 20260512, Removed board_variant/board/restore_from_flash/flash_write_interval substitutions; defaults now provided by board_esp8266.yaml via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260512, Removed project_name substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261213, Flashed on ESPHome 2026.11.3: boot log buffer 1kB (logger override, RAM; Pawelo 20261121), fast_connect off, MQTT account esp; version bumped
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
 # here are default values if those are not given via command line
 substitutions:
   devices: "Temperature, Humidity, CO2 via SCD40, TVOC via SGP30, Illuminance via BH1750 and Light Switch via AVT5713"
-  version: "20251218"
+  version: "20261213"
+  fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
 
   devicename: esp12f-10
   updates: "30s"
@@ -60,6 +62,7 @@ substitutions:
 # Override some settings included below in _board_ setup
 # <<: !include ../includes/time_sntp_with_sun.yaml #WARN: this is to make sunrise and sunset sensor to be updated on every time sync event
 <<: !include ../includes/mqtt_with_rtttl.yaml  # WARN: override mqtt with RTTTL support if needed (buzzer and status led)
+<<: !include {file: ../includes/logger.yaml, vars: {boot_buffer: "1kB"}}  # WARN: boot log buffer 1kB instead of 2kB (heap: Prometheus /metrics on ESP8266)
 # <<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}} #WARN: override default log level to specific one
 # <<: !include {file: ../includes/logger.yaml, vars: {level: DEBUG, baud_rate: 115200}} #WARN: override default log level to specific one
 # <<: !include {file: ../includes/logger.yaml, vars: {level: VERY_VERBOSE, baud_rate: 115200}} #WARN: override default log level to specific one
