@@ -27,10 +27,12 @@
 # Pawelo, 20261004, added sram1_as_iram: true to eliminate warnings in logs
 # FLUX, 20261107, Recorded: `min_version` default is `2026.4.0` (changed 20261004 without a history entry); supersedes the `2025.8.0` default named in the 20260512 entry above
 # FLUX, 20261121, Raised min_version default to 2026.11.0: shared logger/mqtt includes use the boot log buffer (boot_log_buffer_size, logger.replay_boot_logs, 2026.11.0+); device esphome_min_version still overrides
+# FLUX, 20261213, sram1_as_iram via Jinja `|default(true)` so a device can set `sram1_as_iram: false` (esp32-05, KI-2 workaround)
 
 # ! those values are examples, not used in this file, need to be declared outside of this file
 # substitutions:
 #   minimum_chip_revision: "1"
+#   sram1_as_iram: true # false = KI-2 workaround (OTA fell back to the old image on esp32-06)
 #   framework_type: esp-idf # "arduino" or "esp-idf"
 #   framework_version: recommended # or specific version like "latest", "recommended", "4.4.4"
 #   board_variant: "" # empty for ESP32, other values to display like c3, c6, s2, s3
@@ -65,7 +67,7 @@ esp32:
     version: ${framework_version | default("recommended")}  # like: latest, recommended, 4.4, ...
     advanced:
       minimum_chip_revision: ${minimum_chip_revision | default("1.0")}
-      sram1_as_iram: true
+      sram1_as_iram: ${sram1_as_iram | default(true)}  # per-device override, see KI-2 in upgrade/KNOWN_ISSUES.md
 
 preferences:
   flash_write_interval: ${flash_write_interval | default("5min")}

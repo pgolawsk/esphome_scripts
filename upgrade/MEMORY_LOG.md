@@ -66,6 +66,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | — | 2026.5.3 | esp32-35 Pump_Garage | pinned, FRAM override farm | not compiled | not compiled | stays on 5.3 |
 | 2026-12-12 | 2026.5.3 | esp32-35 Pump_Garage | pinned env, Arduino; water-total guard files synced from main (version 20261008 config) | 70 852 B (21.6% of 327 680) | 1 449 747 B (79.0% of 1 835 008) | compile only (baseline before the Wi-Fi change) |
 | 2026-12-12 | 2026.5.3 | esp32-35 Pump_Garage | + `mqtt: idf_send_async: true`, `wifi: power_save_mode: none`, SSID/BSSID text sensors not internal | 71 108 B (21.7%) | 1 451 183 B (79.1%) | **flashed OTA 19:10** (upload 8 s); RAM +256 B, flash +1 436 B vs baseline |
+| 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | ESP-IDF, recommended, stock board (`sram1_as_iram: true`) | 66 624 B (36.9%) | 1 341 131 B (73.1%) | compile only (phase 1) |
+| 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + `sram1_as_iram: false` (KI-2), min_version pin dropped | 66 624 B (36.9%) | 1 341 211 B (73.1%) | **flashed OTA 12:47 (PROD)**; booted 11.3 (was 8.2); static RAM identical, flash +80 B |
 
 ## Runtime heap (flashed devices)
 
@@ -104,6 +106,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | **2026.11.3** | esp32-14 Salon, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 164 948 B | 155 648 B | +13.7 kB heap, +16 kB max block vs 10.2; PSRAM 816 772 B; RSSI −71 → −55 dBm; replay 936 B of 2 kB, 0 dropped |
 | 2026-12-13 | 2026.10.2 | esp32-36 Garage_Gate (before flash) | long uptime | 169 412 B | 114 688 B | RSSI −72 dBm |
 | 2026-12-13 | **2026.11.3** | esp32-36 Garage_Gate, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 171 284 B | 114 688 B | +1.9 kB heap, max block unchanged; RSSI −73 dBm (no better AP); replay 872 B of 2 kB, 0 dropped |
+| 2026-12-13 | 2026.8.2 | esp32-05 Shades_WinterGardenUpp (before flash) | ~11 h uptime (last reset: task watchdog, 01:03) | 186 868 B | 110 592 B | RSSI −54 dBm |
+| 2026-12-13 | **2026.11.3** | esp32-05 Shades_WinterGardenUpp, `sram1_as_iram: false`, **flashed (PROD)** 12:47 | ~2 min after boot | 197 504 B | 110 592 B | +10.6 kB heap, max block unchanged vs 8.2; RSSI −55 dBm; replay 1 388 B of 2 kB, 0 dropped |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

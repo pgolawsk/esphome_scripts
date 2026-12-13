@@ -57,6 +57,7 @@
 # FLUX, 20260512, Removed project_name/framework_version/flash_size substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260514, Migrated qr_guestwifi + globals_display_cycle from override-by-order `<<: !include` to `packages:` (BACKLOG #17)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261213, ESPHome 2026.11.3: removed esphome_min_version pin (board default 2026.11.0 applies), set sram1_as_iram: false (KI-2)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -64,14 +65,14 @@
 
 substitutions:
   devices: "Temperature, Humidity, Pressure, Gas Resistance via BME680/SHT41 and UV, Illuminance via LTR390/BH1750"
-  version: "20260222"
-  esphome_min_version: 2026.3.0  # epaper_spi component integrated into ESPHome mainline in 2026.3.0
+  version: "20261213"
 
   # required by includes/board_esp32.yaml script
   # framework_type: arduino # "arduino" or "esp-idf"
   framework_type: esp-idf  # "arduino" or "esp-idf"
   # framework_version: latest # or specific version like "latest", "recommended", "4.4.4"
   minimum_chip_revision: "3.0"
+  sram1_as_iram: false  # KI-2: OTA with it on fell back to the old image on esp32-06; keep off until verified
 
   devicename: esp32-05
   updates: "1min"

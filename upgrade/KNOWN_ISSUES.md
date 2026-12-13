@@ -31,6 +31,7 @@ Each entry: symptom, where observed, root cause, whether it blocks, workaround, 
 - **Test (cheap, rollback protects it):** build esp32-06 with `sram1_as_iram: false` and OTA it. Needs a per-device switch in `includes/board_esp32.yaml` (e.g. `sram1_as_iram: ${sram1_as_iram | default(true)}`). If it boots 2026.10.2, the hypothesis holds.
 - **Fallback:** full USB flash (CH340 adapter, as on 2026-09-20) with the option on, which writes a bootloader built with it.
 - **Status:** Open. Pawelo is thinking it over (2026-11-07); no repo change made.
+- **Update 2026-12-13 (esp32-05):** `includes/board_esp32.yaml` now reads `sram1_as_iram: ${sram1_as_iram | default(true)}`. esp32-05 (bootloader refreshed over OTA 2026-09-20 from the 8.2 build) was flashed OTA 8.2 → 2026.11.3 with `sram1_as_iram: false` and **booted the new image** (no fallback). The 11.3 boot log says `Bootloader supports SRAM1 as IRAM (+40KB)`, i.e. the upstream check (`esp_ota_get_bootloader_description` readable) considers this bootloader fine for the option. So: the option-off path works; whether `true` would fall back on -05 is **not tested**, and the hypothesis is still not proven (no -05 run with `true` on 11.3). Next step for esp32-06: OTA with `sram1_as_iram: false` in its substitutions (cheap, rollback-protected).
 
 ---
 
