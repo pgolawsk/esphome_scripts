@@ -19,6 +19,7 @@
 # FLUX, 20260512, Removed project_name/framework_version/flash_size substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260513, Removed minimum_chip_revision substitution; default "1.0" now provided by board_esp32.yaml Jinja (BACKLOG #29)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261213, ESPHome 2026.11.3: removed esphome_min_version pin, sram1_as_iram: false, Wi-Fi output_power 10dB via inline package (KI-2 brownout fallback)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -26,8 +27,8 @@
 
 substitutions:
   devices: "Temperature, Humidity, Pressure via BME280, Gateway via GPIOs"
-  version: "20260228"
-  esphome_min_version: 2025.6.3  # worked on previous versions as well
+  version: "20261213"
+  sram1_as_iram: false  # kept off for now; KI-2 cause was brownout (see output_power below), re-enabling is untested
 
   # required by ../includes/board_esp32.yaml script
   # framework_type: arduino # "arduino" or "esp-idf"
@@ -73,6 +74,10 @@ substitutions:
 packages:
 # Load the base door cover template here
   gateway_base: !include {file: ../covers/set_door_cover.yaml, vars: {ix: "", mdi_icon: "gate", device_class: "gate", open_duration: "21s", close_duration: "21s"}}
+  #! KI-2: lower Wi-Fi TX power (default ~20 dB) against the brownout seen after OTA on 2026-12-13
+  wifi_tx_power:
+    wifi:
+      output_power: 10dB
 
 text_sensor:
   - !include ../sensors/text_uptime.yaml

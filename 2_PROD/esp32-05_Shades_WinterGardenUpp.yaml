@@ -59,6 +59,7 @@
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20261213, ESPHome 2026.11.3: removed esphome_min_version pin (board default 2026.11.0 applies), set sram1_as_iram: false (KI-2)
 # FLUX, 20261213, ePaper: when BH1750 luxU has no value, cycle pages 05:00-22:30 instead of staying blank (lux_fallback_from_min/to_min)
+# FLUX, 20261213, comment on sram1_as_iram updated (KI-2 cause was brownout)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -73,7 +74,7 @@ substitutions:
   framework_type: esp-idf  # "arduino" or "esp-idf"
   # framework_version: latest # or specific version like "latest", "recommended", "4.4.4"
   minimum_chip_revision: "3.0"
-  sram1_as_iram: false  # KI-2: OTA with it on fell back to the old image on esp32-06; keep off until verified
+  sram1_as_iram: false  # kept off for now; KI-2 cause was brownout on esp32-06, re-enabling is untested
 
   devicename: esp32-05
   updates: "1min"

@@ -69,6 +69,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | ESP-IDF, recommended, stock board (`sram1_as_iram: true`) | 66 624 B (36.9%) | 1 341 131 B (73.1%) | compile only (phase 1) |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + `sram1_as_iram: false` (KI-2), min_version pin dropped | 66 624 B (36.9%) | 1 341 211 B (73.1%) | **flashed OTA 12:47 (PROD)**; booted 11.3 (was 8.2); static RAM identical, flash +80 B |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + ePaper fallback window 05:00–22:30 when BH1750 `luxU` has no value | 66 624 B (36.9%) | 1 341 347 B (73.1%) | **flashed OTA ~12:56 (PROD)**; flash +136 B |
+| 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway | `sram1_as_iram: false`, `output_power: 10dB` | 55 620 B (30.8%) | 1 125 767 B (61.3%) | **flashed OTA 13:05 (PROD)**; was 8.2 |
 
 ## Runtime heap (flashed devices)
 
@@ -109,6 +110,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | **2026.11.3** | esp32-36 Garage_Gate, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 171 284 B | 114 688 B | +1.9 kB heap, max block unchanged; RSSI −73 dBm (no better AP); replay 872 B of 2 kB, 0 dropped |
 | 2026-12-13 | 2026.8.2 | esp32-05 Shades_WinterGardenUpp (before flash) | ~11 h uptime (last reset: task watchdog, 01:03) | 186 868 B | 110 592 B | RSSI −54 dBm |
 | 2026-12-13 | **2026.11.3** | esp32-05 Shades_WinterGardenUpp, `sram1_as_iram: false`, **flashed (PROD)** 12:47 | ~2 min after boot | 197 504 B | 110 592 B | +10.6 kB heap, max block unchanged vs 8.2; RSSI −55 dBm; replay 1 388 B of 2 kB, 0 dropped |
+| 2026-12-13 | 2026.8.2 | esp32-06 Garden_Gateway (before flash) | long uptime | 209 660 B | 110 592 B | RSSI −67 dBm |
+| 2026-12-13 | **2026.11.3** | esp32-06 Garden_Gateway, TX 10 dB, **flashed (PROD)** 13:05 | ~1 min after boot | 213 496 B | 110 592 B | +3.8 kB heap; RSSI −66 dBm; replay 995 B, 0 dropped |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 
