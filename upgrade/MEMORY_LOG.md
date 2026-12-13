@@ -42,6 +42,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-13 | 2026.11.3 | esp12f-10 Office, **boot buffer 1 kB**, `fast_connect: false`, **flashed (PROD)** | logger override `vars: {boot_buffer: "1kB"}` | 38 348 B (46.8%) | 557 780 B (53.4%) | −1 008 B RAM vs the 2 kB build (39 356 B); was 8.2 |
 | 2026-12-13 | 2026.11.3 | esp12f-21 Underfloor, `fast_connect: false`, **flashed (PROD)** 10:51 | — | 37 988 B (46.4%) | 550 652 B (52.7%) | flash −944 B vs the 10:34 build (fast_connect code dropped) |
 | 2026-12-13 | 2026.11.3 | esp12f-11 Entrance_Entry, `fast_connect: false`, **flashed (PROD)** 10:51 | — | 38 484 B (47.0%) | 553 276 B (53.0%) | flash −928 B vs the 10:37 build |
+| 2026-12-13 | 2026.11.3 | esp32-14 Salon, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:31 | — | 132 635 B (38.8%) | 1 318 431 B (33.5%) | was 10.2; −8 B RAM / −1 912 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -97,6 +98,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | **2026.11.3** | esp12f-10 Office, boot buffer 1 kB, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 32 968 B | 29 056 B | +4.6 kB heap vs 8.2; `/metrics` 3 841 B, complete; replay **789 B of 1 000, 0 dropped**; RSSI −65 dBm (unchanged) |
 | 2026-12-13 | 2026.11.3 | esp12f-21 Underfloor, `fast_connect: false`, **flashed (PROD)** 10:51 | ~1 min after boot | 33 416 B | 29 072 B | RSSI −50…−53 dBm; sensors report; replay 714 B, 0 dropped |
 | 2026-12-13 | 2026.11.3 | esp12f-11 Entrance_Entry, `fast_connect: false`, **flashed (PROD)** 10:51 | ~1 min after boot | 31 456 B | 29 344 B | RSSI −42…−43 dBm; sensors report; replay 714 B, 0 dropped |
+| 2026-12-13 | 2026.10.2 | esp32-14 Salon (before flash) | long uptime | 151 204 B | 139 264 B | PSRAM free 812 060 B; RSSI −71 dBm |
+| 2026-12-13 | **2026.11.3** | esp32-14 Salon, `fast_connect: false`, **flashed (PROD)** | ~1 min after boot | 164 948 B | 155 648 B | +13.7 kB heap, +16 kB max block vs 10.2; PSRAM 816 772 B; RSSI −71 → −55 dBm; replay 936 B of 2 kB, 0 dropped |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

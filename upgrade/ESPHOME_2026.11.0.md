@@ -121,12 +121,13 @@ Source: GitHub release notes `esphome/esphome` 2026.11.1 (2026-11-25), 2026.11.2
 | esp12f-21 Underfloor | 11.0 | none (version unchanged) | OK; SHT3x + 2× DS18B20 report |
 | esp12f-11 Entrance_Entry | 10.2 | boot buffer from shared includes (version 20261213) | OK; RSSI −86 → −43 dBm (OTA invalidated the saved fast_connect BSSID) |
 | esp12f-10 Office | **8.2** | logger override `boot_buffer: "1kB"`, `fast_connect: false` (version 20261213) | OK; replay 789 B of 1 000, 0 dropped; `/metrics` complete (3 841 B); heap +4.6 kB vs 8.2 |
+| esp32-14 Salon | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK (11:31); RSSI −71 → −55 dBm; heap +13.7 kB; replay 936 B, 0 dropped. First OTA attempt aborted mid-upload (to add fast_connect): device stayed on 10.2, `esphome.ota` error flag set and cleared. **On site: IR remotes (NEC repeat semantics) and HA volume/mute still unchecked** |
 
 All replays reached Loki with 0 lines dropped; no `[W]`/`[E]` at boot except Office's usual `sgp30: Compensation not possible yet` right after start. Heap/`/metrics` recheck after ≥ 2 h of uptime is open (`MEMORY_LOG.md`). MQTT account `esp` now on -25, -11, -10 (broker-side confirmation: Larry/HAL).
 
-`fast_connect` is now a Jinja var in `includes/wifi.yaml` (`${fast_connect | default(true)}`); device substitution `fast_connect: false` on -15, -25, -10, and on -21, -11 (second OTA 10:51 on Pawelo's request; both healthy, replay 0 dropped, RSSI −50 / −43 dBm). All five ESP8266 PROD now run with `fast_connect: false`. With a hidden SSID ESPHome's post-connect roaming is off (`check_roaming_()` returns on `get_hidden()`), so `false` re-picks the AP only at reconnect/reboot.
+`fast_connect` is now a Jinja var in `includes/wifi.yaml` (`${fast_connect | default(true)}`); device substitution `fast_connect: false` on -15, -25, -10, and on -21, -11 (second OTA 10:51 on Pawelo's request; both healthy, replay 0 dropped, RSSI −50 / −43 dBm). All five ESP8266 PROD now run with `fast_connect: false`. esp32-14 Salon too (11:31); it was already on the `esp` MQTT account since its 2026-11-07 flash. With a hidden SSID ESPHome's post-connect roaming is off (`check_roaming_()` returns on `get_hidden()`), so `false` re-picks the AP only at reconnect/reboot.
 
-**Still on older ESPHome:** esp32-05, esp32-06 (KI-2 OTA fallback, awaiting Pawelo's decision; drop their `esphome_min_version` pins at flash), esp32-14 Salon and esp32-36 Garage_Gate (10.2; on Pawelo's OK, Salon on site), esp32-39 Attic (no Loki/Prometheus data for 30 days), esp32-35 Pump (pinned 2026.5.3).
+**Still on older ESPHome:** esp32-05, esp32-06 (KI-2 OTA fallback, awaiting Pawelo's decision; drop their `esphome_min_version` pins at flash), esp32-36 Garage_Gate (10.2; on Pawelo's OK), esp32-39 Attic (no Loki/Prometheus data for 30 days), esp32-35 Pump (pinned 2026.5.3).
 
 ## Deprecations
 
