@@ -119,10 +119,10 @@ Source: GitHub release notes `esphome/esphome` 2026.11.1 (2026-11-25), 2026.11.2
 | esp12f-15 Upstairs | 11.0 | `fast_connect: false` (version 20261213) | OK; RSSI −77 → −62 dBm (re-picked AP) |
 | esp12f-25 AquariumWindow | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK; RSSI −80 → −79 dBm (no better AP there) |
 | esp12f-21 Underfloor | 11.0 | none (version unchanged) | OK; SHT3x + 2× DS18B20 report |
-| esp12f-11 Entrance_Entry | 10.2 | boot buffer from shared includes (version 20261213) | OK; RSSI −86 → −43 dBm (OTA invalidated the saved fast_connect BSSID) |
+| esp12f-11 Entrance_Entry | 10.2 | boot buffer from shared includes (version 20261213) | OK; RSSI −86 → −43 dBm (OTA invalidated the saved fast_connect BSSID); doorbell checked on site by Pawelo 2026-12-13: works |
 | esp12f-10 Office | **8.2** | logger override `boot_buffer: "1kB"`, `fast_connect: false` (version 20261213) | OK; replay 789 B of 1 000, 0 dropped; `/metrics` complete (3 841 B); heap +4.6 kB vs 8.2 |
 | esp32-14 Salon | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK (11:31); RSSI −71 → −55 dBm; heap +13.7 kB; replay 936 B, 0 dropped. First OTA attempt aborted mid-upload (to add fast_connect): device stayed on 10.2, `esphome.ota` error flag set and cleared. **On site: IR remotes (NEC repeat semantics) and HA volume/mute still unchecked** |
-| esp32-36 Garage_Gate | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK (11:34); RSSI −72 → −73 dBm; heap +1.9 kB; replay 872 B, 0 dropped; only boot warning `Set flash_chip: generic` (IRAM hint, as on the rigs). Gate/relay not exercised remotely |
+| esp32-36 Garage_Gate | 10.2 | `fast_connect: false`; boot buffer from shared includes (version 20261213) | OK (11:34); RSSI −72 → −73 dBm; heap +1.9 kB; replay 872 B, 0 dropped; only boot warning `Set flash_chip: generic` (IRAM hint, as on the rigs). Gate checked on site by Pawelo 2026-12-13: works |
 
 All replays reached Loki with 0 lines dropped; no `[W]`/`[E]` at boot except Office's usual `sgp30: Compensation not possible yet` right after start, and on the ESP32s (Salon, Garage_Gate) the `[W][app]` IRAM hint `Set flash_chip: …` (as on the rigs). Heap/`/metrics` recheck after ≥ 2 h of uptime is open (`MEMORY_LOG.md`). MQTT account `esp` now on -25, -11, -10 (broker-side confirmation: Larry/HAL).
 
