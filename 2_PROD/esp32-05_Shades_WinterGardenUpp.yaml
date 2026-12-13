@@ -58,6 +58,7 @@
 # FLUX, 20260514, Migrated qr_guestwifi + globals_display_cycle from override-by-order `<<: !include` to `packages:` (BACKLOG #17)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20261213, ESPHome 2026.11.3: removed esphome_min_version pin (board default 2026.11.0 applies), set sram1_as_iram: false (KI-2)
+# FLUX, 20261213, ePaper: when BH1750 luxU has no value, cycle pages 05:00-22:30 instead of staying blank (lux_fallback_from_min/to_min)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -253,7 +254,7 @@ button:
 # Include fonts for display
 <<: !include ../fonts/fonts_weact_display.yaml
 
-<<: !include {file: ../scripts/interval_display_cycle_pages_with_lux.yaml, vars: {display_id: weact_display, cycle_script: cycle_pages_in_lux_on_select, lux_sensor: luxU, lux_dark_threshold: 0.9, lux_dark_threshold_elevation_multiplier: 0.1, page_to_skip: page_wifi_qr}}
+<<: !include {file: ../scripts/interval_display_cycle_pages_with_lux.yaml, vars: {display_id: weact_display, cycle_script: cycle_pages_in_lux_on_select, lux_sensor: luxU, lux_dark_threshold: 0.9, lux_dark_threshold_elevation_multiplier: 0.1, page_to_skip: page_wifi_qr, lux_fallback_from_min: 300, lux_fallback_to_min: 1350}}  # fallback 05:00-22:30 while BH1750 luxU gives no value
 
 select:
   # Display Cycle Interval selection

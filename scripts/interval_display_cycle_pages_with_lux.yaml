@@ -7,6 +7,7 @@
 # Pawelo, 20231017, add dynamic lux_threshold as per sun elevation
 # Pawelo, 20231017, added some comments
 # Pawelo, 20250202, renamed to interval_display_cycle_pages_with_lux.yaml
+# FLUX, 20261213, lux sensor without value: optional fallback time window via vars lux_fallback_from_min/lux_fallback_to_min (minutes after midnight, Jinja default -1 = disabled, old behaviour)
 
 interval:
   - interval: ${display_updates_interval}
@@ -85,7 +86,15 @@ script:
             #   above: ${lux_dark_threshold}
             lambda: |-
               if(isnan(id(${lux_sensor}).state)) {
-                return false; // do not display pages when sensor deliver no values
+                // no lux value (sensor failed/missing): show pages only in the fallback time window, if the device sets one
+                const int from_min = ${lux_fallback_from_min | default(-1)};  // minutes after midnight, -1 = disabled
+                const int to_min = ${lux_fallback_to_min | default(-1)};
+                auto now = id(sntp_time).now();
+                if (from_min < 0 || to_min < 0 || !now.is_valid()) {
+                  return false; // do not display pages when sensor deliver no values
+                }
+                const int now_min = now.hour * 60 + now.minute;
+                return now_min >= from_min && now_min < to_min;
               } else {
                 if (isnan(id(sun_elevation).state) || id(sun_elevation).state < 0) {
                   // when there is NIGHT then set min treshold to show pages
@@ -125,7 +134,15 @@ script:
             #   above: ${lux_dark_threshold}
             lambda: |-
               if(isnan(id(${lux_sensor}).state)) {
-                return false; // do not display pages when sensor deliver no values
+                // no lux value (sensor failed/missing): show pages only in the fallback time window, if the device sets one
+                const int from_min = ${lux_fallback_from_min | default(-1)};  // minutes after midnight, -1 = disabled
+                const int to_min = ${lux_fallback_to_min | default(-1)};
+                auto now = id(sntp_time).now();
+                if (from_min < 0 || to_min < 0 || !now.is_valid()) {
+                  return false; // do not display pages when sensor deliver no values
+                }
+                const int now_min = now.hour * 60 + now.minute;
+                return now_min >= from_min && now_min < to_min;
               } else {
                 if (isnan(id(sun_elevation).state) || id(sun_elevation).state < 0) {
                   // when there is NIGHT then set min treshold to show pages

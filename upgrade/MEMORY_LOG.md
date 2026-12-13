@@ -68,6 +68,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-12 | 2026.5.3 | esp32-35 Pump_Garage | + `mqtt: idf_send_async: true`, `wifi: power_save_mode: none`, SSID/BSSID text sensors not internal | 71 108 B (21.7%) | 1 451 183 B (79.1%) | **flashed OTA 19:10** (upload 8 s); RAM +256 B, flash +1 436 B vs baseline |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | ESP-IDF, recommended, stock board (`sram1_as_iram: true`) | 66 624 B (36.9%) | 1 341 131 B (73.1%) | compile only (phase 1) |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + `sram1_as_iram: false` (KI-2), min_version pin dropped | 66 624 B (36.9%) | 1 341 211 B (73.1%) | **flashed OTA 12:47 (PROD)**; booted 11.3 (was 8.2); static RAM identical, flash +80 B |
+| 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + ePaper fallback window 05:00–22:30 when BH1750 `luxU` has no value | 66 624 B (36.9%) | 1 341 347 B (73.1%) | **flashed OTA ~12:56 (PROD)**; flash +136 B |
 
 ## Runtime heap (flashed devices)
 
