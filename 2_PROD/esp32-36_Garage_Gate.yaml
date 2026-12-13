@@ -27,6 +27,7 @@
 # FLUX, 20260512, Removed flash_write_interval substitution; default "5min" now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260512, Removed project_name/framework_version/flash_size substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261213, Flashed on ESPHome 2026.11.3: boot log buffer + MQTT replay from the shared includes (min_version 2026.11.0 from board default), fast_connect off; version bumped
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -34,7 +35,8 @@
 
 substitutions:
   devices: "Temperature, Humidity, Pressure, Gas Resistance via BME680, Illuminance via BH1750 and Gate via GPIO"
-  version: "20260228"
+  version: "20261213"
+  fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
 
   # required by ../includes/board_esp32.yaml script
   framework_type: arduino  # "arduino" or "esp-idf"
