@@ -134,7 +134,7 @@ All replays reached Loki with 0 lines dropped; no `[W]`/`[E]` at boot except Off
 
 | Device | From | Config change at this flash | Result |
 |--------|------|-----------------------------|--------|
-| esp12f-26f Bedroom (`0_DEV/esp12f_TH_S.yaml`) | 11.0 | none (same config hash 0x92976d33, version unchanged) | OK 20:27; heap +0.3 kB; SHT30 reports. Reason: since HA 2026.12.2 (aioesphomeapi 46.30.0, 2026-12-11) HA dropped the native API ~6 s after connect and did not retry after HA restarts; 11.3 as a possible fix, unverified until an HA restart |
+| esp12f-26f Bedroom (`0_DEV/esp12f_TH_S.yaml`) | 11.0 | none (same config hash 0x92976d33, version unchanged) | OK 20:27; heap +0.3 kB; SHT30 reports. Reason: since HA 2026.12.2 (aioesphomeapi 46.30.0, 2026-12-11) HA dropped the native API ~6 s after connect and did not retry after HA restarts; 11.3 as a possible fix. **HA restart test PASS** (after Pawelo OK ~20:58, HAL@ppi41 restarted HA): the device reconnected by itself, no config-entry reload. Later 23:17 reflash only added `wifi_channel` (no API change) |
 | esp32-36f Salon (`0_DEV/esp32c6_dev.yaml`, ESP32-C6) | **8.2** | shared includes since 2026-10-16 (boot buffer, etc.); `hum_offset` 12.5 → **8.5** (version 20261214) | First OTA 20:28 with `hum_offset` 12.5 (inferred 2026-12-06 from build timing): RH 39.55 → 43.72 %, T unchanged, so the old firmware ran **8.5** (commit 350bbe7). Second OTA 20:54 with 8.5: RH back to 39.7 %. Calibration unchanged vs before the upgrade; heap +3.7 kB; replay 1 106 B, 0 dropped |
 
 **Still on older ESPHome:** esp32-39 Attic (no Loki/Prometheus data for 30 days), esp32-35 Pump (pinned 2026.5.3).
