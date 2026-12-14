@@ -40,6 +40,8 @@
 # Pawelo, 202601016, adjusted offsets for AHT21 sensor
 # FLUX, 20261130, AHT21 recalibrated vs GZAIR PT02: temp_offset -5.4, RH via vapour-pressure rescale (hum_vp_comp) instead of +8.5 offset
 # FLUX, 20261206, reverted 20261130 AHT21 draft (never flashed) to values running on esp32-36f: temp_offset -3.3, hum_offset 12.5 (inferred from build 20261016 14:52), hum_vp_comp off
+# FLUX, 20261214, flashed esp32-36f on ESPHome 2026.11.3 (from 2026.8.2); version bumped (shared includes changed since 20261016)
+# FLUX, 20261214, hum_offset 12.5 -> 8.5: the 2026.11.3 flash with 12.5 raised RH by +4.2 pp (T unchanged), so the old firmware ran 8.5; restores the pre-flash RH
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -49,7 +51,7 @@ substitutions:
   # devices: "Temperature and Humidity via SHTx30 and Illuminance via BH1750"
   devices: "Temperature and Humidity via AHT21, Illuminance via BH1750, Environment via ENS160"
   # devices: "DEV Kit"
-  version: "20261014"
+  version: "20261214"
 
   # required by ../includes/board_esp32.yaml script
   framework_type: esp-idf  # "arduino" or "esp-idf"
@@ -151,7 +153,7 @@ sensor:
 
   # Temperature and Humidity sensor
   # - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
-  - !include {file: ../sensors/temp_hum_aht2x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x38", temp_offset: -3.3, hum_offset: 12.5}}  # FLUX 20261206: mirrors running firmware; hum_offset 12.5 inferred, confirm by RH step at next flash
+  - !include {file: ../sensors/temp_hum_aht2x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x38", temp_offset: -3.3, hum_offset: 8.5}}  # FLUX 20261214: running firmware had 8.5 (RH step +4.2 pp when 12.5 was flashed)
 
   # Temperature, Humidity, Pressure and Gas Resistance sensor
   # - !include {file: ../sensors/temp_hum_press_gas_bme680.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x77", temp_offset: 0.0, hum_offset: 0.0, pressure_offset: 0.0}}

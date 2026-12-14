@@ -45,6 +45,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-13 | 2026.11.3 | esp32-14 Salon, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:31 | — | 132 635 B (38.8%) | 1 318 431 B (33.5%) | was 10.2; −8 B RAM / −1 912 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
 | 2026-12-13 | 2026.11.3 | esp32-36 Garage_Gate, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:34 | — | 114 996 B (35.8%) | 1 226 414 B (66.8%) | was 10.2; RAM = / −1 260 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
 | 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow + `text_wifi_info` (SSID/BSSID visible) + `debug_fragmentation`, **flashed (PROD)** 11:43 | — | 38 908 B (47.5%) | 552 352 B (52.9%) | +864 B RAM, +3 224 B flash vs the 10:32 build; `/metrics` 3 942 B / 30 series, complete (was 3 224 B / 24); fragmentation 3.0% ~1 min after boot |
+| 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat (`0_DEV/esp12f_TH_S.yaml`) | boot buffer 2 kB (shared includes), config unchanged (hash 0x92976d33) | 39 220 B (47.9% of 81 920) | 559 636 B (53.6% of 1 044 464) | **flashed OTA 20:27**; was 2026.11.0 |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -70,6 +71,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + `sram1_as_iram: false` (KI-2), min_version pin dropped | 66 624 B (36.9%) | 1 341 211 B (73.1%) | **flashed OTA 12:47 (PROD)**; booted 11.3 (was 8.2); static RAM identical, flash +80 B |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + ePaper fallback window 05:00–22:30 when BH1750 `luxU` has no value | 66 624 B (36.9%) | 1 341 347 B (73.1%) | **flashed OTA ~12:56 (PROD)**; flash +136 B |
 | 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway | `sram1_as_iram: false`, `output_power: 10dB` | 55 620 B (30.8%) | 1 125 767 B (61.3%) | **flashed OTA 13:05 (PROD)**; was 8.2 |
+| 2026-12-14 | 2026.11.3 | esp32-36f Salon flat (`0_DEV/esp32c6_dev.yaml`, ESP32-C6) | ESP-IDF, boot buffer 2 kB, AHT21 −3.3 / `hum_offset` 8.5 (hash 0x8a9822cb) | 163 848 B (36.2% of 452 112) | 1 259 242 B (68.6% of 1 835 008) | **flashed OTA 20:28 (with 12.5) and 20:54 (8.5)**; was 2026.8.2 |
 
 ## Runtime heap (flashed devices)
 
@@ -121,6 +123,10 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-36 Garage_Gate, **recheck 13:48** | ~2.2 h (boot 11:35) | 171 044 B | 114 688 B | flat |
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp, **recheck 13:48** | ~53 min (boot 12:55, 2nd flash) | 196 812 B | 110 592 B | flat; only failed sensor BH1750 luxU |
 | 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway, **recheck 13:48** | ~43 min (boot 13:05) | 213 456 B | 110 592 B | flat; no brownout since 13:05; RSSI −67 at TX 10 dB |
+| 2026-12-14 | 2026.11.0 | esp12f-26f Bedroom flat (before flash) | ~9.3 d uptime (last reset: Exception 28) | 31 720 B | 26 896 B | RSSI −66 dBm |
+| 2026-12-14 | **2026.11.3** | esp12f-26f Bedroom flat, **flashed** 20:27 | ~30 s after boot | 32 048 B | 27 872 B | +0.3 kB heap, +1.0 kB max block; RSSI −66 dBm; SHT30 reports |
+| 2026-12-14 | 2026.8.2 | esp32-36f Salon flat (before flash) | long uptime (last reset: power-on) | 254 268 B | 233 472 B | RSSI −63 dBm |
+| 2026-12-14 | **2026.11.3** | esp32-36f Salon flat, **flashed** 20:54 (2nd OTA) | ~1.5 min after boot | 257 972 B | 237 568 B | +3.7 kB heap, +4 kB max block vs 8.2; RSSI −65 dBm; replay 1 106 B of 2 kB, 0 dropped; ENS160 reports after 3-min warm-up |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 
