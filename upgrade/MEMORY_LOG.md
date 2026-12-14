@@ -72,6 +72,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-05 Shades_WinterGardenUpp | + ePaper fallback window 05:00–22:30 when BH1750 `luxU` has no value | 66 624 B (36.9%) | 1 341 347 B (73.1%) | **flashed OTA ~12:56 (PROD)**; flash +136 B |
 | 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway | `sram1_as_iram: false`, `output_power: 10dB` | 55 620 B (30.8%) | 1 125 767 B (61.3%) | **flashed OTA 13:05 (PROD)**; was 8.2 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat (`0_DEV/esp32c6_dev.yaml`, ESP32-C6) | ESP-IDF, boot buffer 2 kB, AHT21 −3.3 / `hum_offset` 8.5 (hash 0x8a9822cb) | 163 848 B (36.2% of 452 112) | 1 259 242 B (68.6% of 1 835 008) | **flashed OTA 20:28 (with 12.5) and 20:54 (8.5)**; was 2026.8.2 |
+| 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (`0_DEV/esp32c5_dev.yaml`, ESP32-C5 N4) | ESP-IDF, board `esp32-c5-devkitc1-n4`, boot buffer 2 kB, + WiFi Channel sensor (hash 0x9d82dfbc) | n/a (ESPHome skips the RAM summary on C5: no DRAM region in esp_idf_size.json) | 1 217 536 B (66.4% of 1 835 008) | first flash over USB by Pawelo ~23:00; OTA 23:10 with the channel sensor |
 
 ## Runtime heap (flashed devices)
 
@@ -129,6 +130,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-14 | **2026.11.3** | esp32-36f Salon flat, **flashed** 20:54 (2nd OTA) | ~1.5 min after boot | 257 972 B | 237 568 B | +3.7 kB heap, +4 kB max block vs 8.2; RSSI −65 dBm; replay 1 106 B of 2 kB, 0 dropped; ENS160 reports after 3-min warm-up |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat, **recheck 22:56** | ~2.5 h (boot 20:27) | 31 312 B | 26 624 B | −0.7 kB / max block −1.2 kB vs ~30 s sample, still above 11.0 (31 720 B); no reset since flash; RSSI −69 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat, **recheck 22:56** | ~2 h (boot 20:54) | 257 984 B | 237 568 B | flat; no reset since flash; RSSI −62 |
+| 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (ESP32-C5), first boot | ~10 min (23:0x, before OTA) | 150 472 B | 126 976 B | min free 128 916 B, fragmentation 11.6 %, CPU 240 MHz, loop 17 ms; SSID SENSORS, channel 11 (2.4 GHz), RSSI −73 dBm on the PCB antenna |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

@@ -1,0 +1,15 @@
+---
+#* WiFi channel of the connected AP: 1-13 = 2.4 GHz, 36+ = 5 GHz (useful on dual-band ESP32-C5)
+# FLUX, 20261214, created (template sensor on WiFiComponent::get_wifi_channel), first used by 0_DEV/esp32c5_dev.yaml
+
+platform: template
+name: "$room $devicename WiFi Channel"
+id: wifi_channel
+icon: mdi:wifi-cog
+accuracy_decimals: 0
+entity_category: diagnostic
+update_interval: $updates
+state_topic: $devicename/wifi_channel
+lambda: |-
+  if (!wifi::global_wifi_component->is_connected()) return NAN;
+  return (float) wifi::global_wifi_component->get_wifi_channel();
