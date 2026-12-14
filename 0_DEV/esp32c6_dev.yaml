@@ -42,6 +42,7 @@
 # FLUX, 20261206, reverted 20261130 AHT21 draft (never flashed) to values running on esp32-36f: temp_offset -3.3, hum_offset 12.5 (inferred from build 20261016 14:52), hum_vp_comp off
 # FLUX, 20261214, flashed esp32-36f on ESPHome 2026.11.3 (from 2026.8.2); version bumped (shared includes changed since 20261016)
 # FLUX, 20261214, hum_offset 12.5 -> 8.5: the 2026.11.3 flash with 12.5 raised RH by +4.2 pp (T unchanged), so the old firmware ran 8.5; restores the pre-flash RH
+# FLUX, 20261214, added WiFi Channel sensor (sensors/wifi_channel.yaml)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -142,6 +143,7 @@ sensor:
   - !include ../sensors/uptime_boot.yaml
   - !include ../sensors/wifi_signal.yaml
   - !include ../sensors/wifi_strength.yaml
+  - !include ../sensors/wifi_channel.yaml
 
   # DEBUG component
   - !include ../sensors/debug.yaml

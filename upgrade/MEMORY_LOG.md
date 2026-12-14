@@ -46,6 +46,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-13 | 2026.11.3 | esp32-36 Garage_Gate, boot buffer 2 kB, `fast_connect: false`, **flashed (PROD)** 11:34 | — | 114 996 B (35.8%) | 1 226 414 B (66.8%) | was 10.2; RAM = / −1 260 B flash vs the 11.0 2 kB compile (fast_connect code dropped) |
 | 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow + `text_wifi_info` (SSID/BSSID visible) + `debug_fragmentation`, **flashed (PROD)** 11:43 | — | 38 908 B (47.5%) | 552 352 B (52.9%) | +864 B RAM, +3 224 B flash vs the 10:32 build; `/metrics` 3 942 B / 30 series, complete (was 3 224 B / 24); fragmentation 3.0% ~1 min after boot |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat (`0_DEV/esp12f_TH_S.yaml`) | boot buffer 2 kB (shared includes), config unchanged (hash 0x92976d33) | 39 220 B (47.9% of 81 920) | 559 636 B (53.6% of 1 044 464) | **flashed OTA 20:27**; was 2026.11.0 |
+| 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + `sensors/wifi_channel.yaml` (hash 0xcd2c48a4) | as above | 39 332 B (48.0%) | 560 124 B (53.6%) | **flashed OTA 23:17**; RAM +112 B, flash +488 B for the channel sensor |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -73,6 +74,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway | `sram1_as_iram: false`, `output_power: 10dB` | 55 620 B (30.8%) | 1 125 767 B (61.3%) | **flashed OTA 13:05 (PROD)**; was 8.2 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat (`0_DEV/esp32c6_dev.yaml`, ESP32-C6) | ESP-IDF, boot buffer 2 kB, AHT21 −3.3 / `hum_offset` 8.5 (hash 0x8a9822cb) | 163 848 B (36.2% of 452 112) | 1 259 242 B (68.6% of 1 835 008) | **flashed OTA 20:28 (with 12.5) and 20:54 (8.5)**; was 2026.8.2 |
 | 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (`0_DEV/esp32c5_dev.yaml`, ESP32-C5 N4) | ESP-IDF, board `esp32-c5-devkitc1-n4`, boot buffer 2 kB, + WiFi Channel sensor (hash 0x9d82dfbc) | n/a (ESPHome skips the RAM summary on C5: no DRAM region in esp_idf_size.json) | 1 217 536 B (66.4% of 1 835 008) | first flash over USB by Pawelo ~23:00; OTA 23:10 with the channel sensor |
+| 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + `sensors/wifi_channel.yaml` (hash 0x2855c5d1) | as above | 163 968 B (36.3%) | 1 259 776 B (68.7%) | **flashed OTA 23:18**; RAM +120 B, flash +534 B |
 
 ## Runtime heap (flashed devices)
 
@@ -131,6 +133,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat, **recheck 22:56** | ~2.5 h (boot 20:27) | 31 312 B | 26 624 B | −0.7 kB / max block −1.2 kB vs ~30 s sample, still above 11.0 (31 720 B); no reset since flash; RSSI −69 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat, **recheck 22:56** | ~2 h (boot 20:54) | 257 984 B | 237 568 B | flat; no reset since flash; RSSI −62 |
 | 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (ESP32-C5), first boot | ~10 min (23:0x, before OTA) | 150 472 B | 126 976 B | min free 128 916 B, fragmentation 11.6 %, CPU 240 MHz, loop 17 ms; SSID SENSORS, channel 11 (2.4 GHz), RSSI −73 dBm on the PCB antenna |
+| 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + WiFi Channel, **flashed** 23:17 | ~20 s after boot | 34 768 B | 34 552 B | channel 11; RSSI −68; SHT30 reports |
+| 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + WiFi Channel, **flashed** 23:18 | ~50 s after boot | 257 836 B | 237 568 B | channel 11; RSSI −65; RH 40.08 → 40.12 (calibration unchanged) |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 
