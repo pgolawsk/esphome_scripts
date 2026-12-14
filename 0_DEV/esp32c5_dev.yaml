@@ -7,6 +7,7 @@
 # FLUX, 20261214, created as a generic dev script for the ESP32-C5 super mini, based on esp32c3plus_dev.yaml (board, debug and wifi sensors, buttons; no peripherals)
 # FLUX, 20261214, added all on-board sources: BOOT button (GPIO28), debug fragmentation/min free/CPU frequency, SSID/BSSID visible (2.4 vs 5 GHz AP check)
 # FLUX, 20261214, BOOT button on GPIO28 confirmed by Pawelo; added WiFi Channel sensor via sensors/wifi_channel.yaml (1-13 = 2.4 GHz, 36+ = 5 GHz)
+# FLUX, 20261214, 5 GHz test: fast_connect off + wifi band_mode 5GHZ (inline package); SENSORS on 5 GHz exists only on the flat's flint3 (ch 36-48)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -29,6 +30,8 @@ substitutions:
   mqtt_location: home
   mqtt_room: room
 
+  fast_connect: false  # no saved 2.4 GHz BSSID/channel, so the band_mode below decides at every connect
+
 # Override some settings included below in _board_ setup
 <<: !include ../includes/time_sntp_with_sun.yaml  # WARN: this is to make sunrise and sunset sensor to be updated on every time sync event
 <<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
@@ -41,6 +44,12 @@ substitutions:
 
 # Include interfaces needed
 <<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+
+packages:
+  #! 5 GHz only: if no 5 GHz SENSORS is in range the C5 joins nothing (Recovery AP, OTA impossible, revert over USB)
+  wifi_5g:
+    wifi:
+      band_mode: 5GHZ  # AUTO (default) picks by RSSI with no 5 GHz preference; C5 only
 # <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO2", scl: "GPIO3"}} #? pick free pins from the pinout
 
 text_sensor:
