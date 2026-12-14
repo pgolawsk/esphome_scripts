@@ -11,6 +11,7 @@
 # FLUX, 20261214, added blue on-board LED (GPIO23 per Pawelo, polarity to verify) as light + led_cycle switch
 # FLUX, 20261214, 5 GHz test OK (ch 48, -59 dBm); band_mode back to AUTO on Pawelo's request (strongest AP of either band at connect)
 # FLUX, 20261215, blue LED is active low: GPIO23 inverted: true (confirmed by Pawelo)
+# FLUX, 20261215, BOOT button moved from inline to sensors/binary_boot_button.yaml (same rendered config)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -76,18 +77,7 @@ binary_sensor:
   - !include ../sensors/binary_ha_connected.yaml
 
   # BOOT button on board (GPIO28 confirmed 20261214, strapping pin: read it only after boot, do not hold it at power-on)
-  - platform: gpio
-    pin:
-      number: GPIO28
-      mode:
-        input: true
-        pullup: true
-      inverted: true
-      ignore_strapping_warning: true
-    name: "$room BOOT Button"
-    id: boot_button
-    icon: mdi:gesture-tap-button
-    state_topic: $devicename/boot_button
+  - !include {file: ../sensors/binary_boot_button.yaml, vars: {gpio: "GPIO28"}}
 
 sensor:
   - !include ../sensors/temp_internal.yaml

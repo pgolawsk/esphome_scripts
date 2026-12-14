@@ -1,0 +1,18 @@
+---
+#* On-board BOOT button on GPIO (active low, internal pullup)
+#! BOOT is a strapping pin: read it only after boot, do not hold it at power-on (hence ignore_strapping_warning)
+#? vars: gpio (required), ix (default ""), inverted (default true), strapping (default true)
+# FLUX, 20261215, created from the inline BOOT button in 0_DEV/esp32c5_dev.yaml
+
+platform: gpio
+pin:
+  number: ${gpio}
+  mode:
+    input: true
+    pullup: true
+  inverted: ${inverted | default(true)}
+  ignore_strapping_warning: ${strapping | default(true)}
+name: "$room BOOT Button${ix | default('')}"
+id: boot_button${ix | default('')}
+icon: mdi:gesture-tap-button
+state_topic: $devicename/boot_button${ix | default('')}
