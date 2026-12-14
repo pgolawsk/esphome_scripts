@@ -1,0 +1,111 @@
+---
+# * ESP32c5 sensor board script name reflecting configuration esp32_MMmm_SSss__PP.yaml
+# * Please read README.md for details
+# * For pinout see: file://../pinouts/ESP32c5_supermini_pinout.jpg
+# * Board: ESP32-C5 N4 super mini v1.0 (4 MB flash, no PSRAM, dual-band Wi-Fi 2.4/5 GHz, IPEX antenna)
+###
+# FLUX, 20261214, created as a generic dev script for the ESP32-C5 super mini, based on esp32c3plus_dev.yaml (board, debug and wifi sensors, buttons; no peripherals)
+# FLUX, 20261214, added all on-board sources: BOOT button (GPIO28), debug fragmentation/min free/CPU frequency, SSID/BSSID visible (2.4 vs 5 GHz AP check)
+
+# ! run with this command to override substitutions
+# esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
+# here are default values if those are not given via command line
+
+substitutions:
+  devices: "DEV Kit"
+  version: "20261214"
+
+  # required by ../includes/board_esp32_variant.yaml script
+  framework_type: esp-idf  # C5 is supported on ESP-IDF only
+  board_variant: "c5"  # empty for ESP32, other values to display like c3, c5, c6, s2, s3
+  board: "esp32-c5-devkitc1-n4"  # ESP32-C5 N4: 4MB flash, no PSRAM
+
+  devicename: esp32-xx
+  updates: "30s"
+  room: Room  # friendly name of room to display in HA/Web
+  # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
+  # by default it's also published under <devicename>/<id_sensor>
+  mqtt_location: home
+  mqtt_room: room
+
+# Override some settings included below in _board_ setup
+<<: !include ../includes/time_sntp_with_sun.yaml  # WARN: this is to make sunrise and sunset sensor to be updated on every time sync event
+<<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
+# <<: !include {file: ../includes/logger.yaml, vars: {level: DEBUG, baud_rate: 115200}} #WARN: override default log level to specific one
+# wifi: default (wifi.yaml via board). To switch — see includes/wifi.yaml header for variants.
+<<: !include ../includes/api_services.yaml  # WARN: this is to expose services like scan_wifi (results in scan_results sensor)
+
+# Include basics of a board
+<<: !include {file: ../includes/board_esp32_variant.yaml, vars: {}}
+
+# Include interfaces needed
+<<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+# <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO2", scl: "GPIO3"}} #? pick free pins from the pinout
+
+text_sensor:
+  - !include ../sensors/text_uptime.yaml
+  - !include ../sensors/text_uptime_boot.yaml
+  - !include ../sensors/text_version.yaml
+  - !include {file: ../sensors/text_wifi_info.yaml, vars: {ssid_internal: "false"}}  # SSID/BSSID visible: shows which AP/band the C5 joined
+
+  # DEBUG component
+  - !include ../sensors/text_debug.yaml
+
+  # Sun component
+  - !include ../sensors/text_sun_sunrise.yaml
+  - !include ../sensors/text_sun_sunset.yaml
+  - !include ../sensors/text_sun_time_of_day.yaml
+  - !include ../sensors/text_sun_direction.yaml
+
+binary_sensor:
+  # HA Connected
+  - !include ../sensors/binary_ha_connected.yaml
+
+  # BOOT button on board (GPIO28, strapping pin: read it only after boot, do not hold it at power-on)
+  - platform: gpio
+    pin:
+      number: GPIO28
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+      ignore_strapping_warning: true
+    name: "$room BOOT Button"
+    id: boot_button
+    icon: mdi:gesture-tap-button
+    state_topic: $devicename/boot_button
+
+sensor:
+  - !include ../sensors/temp_internal.yaml
+  - !include ../sensors/uptime.yaml
+  - !include ../sensors/uptime_boot.yaml
+  - !include ../sensors/wifi_signal.yaml
+  - !include ../sensors/wifi_strength.yaml
+
+  # DEBUG component
+  - !include ../sensors/debug.yaml
+  - !include ../sensors/debug_fragmentation.yaml
+  - platform: debug
+    min_free:
+      name: "$devicename Heap Min Free"
+    cpu_frequency:
+      name: "$devicename CPU Frequency"
+
+  # Sun component
+  - !include ../sensors/sun_elevation.yaml
+  - !include ../sensors/sun_azimuth.yaml
+
+  # Temperature and Humidity sensor (needs i2c above)
+  # - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
+
+button:
+  # Restart, reset and shutdown buttons
+  - !include {file: ../buttons/restart_button.yaml}
+  # for _dev.yaml scripts include additional buttons
+  - !include {file: ../buttons/safe_mode_restart_button.yaml}
+  - !include {file: ../buttons/factory_reset_button.yaml}
+  - !include {file: ../buttons/shutdown_button.yaml}
+
+  # Scan Wifi button (require wifi_info text sensor to be present to display results)
+  # WARN: Performing the scan will disconnect device from current WiFi
+  - !include {file: ../buttons/scan_wifi_button.yaml}

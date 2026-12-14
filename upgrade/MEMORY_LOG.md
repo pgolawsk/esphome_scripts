@@ -127,6 +127,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-14 | **2026.11.3** | esp12f-26f Bedroom flat, **flashed** 20:27 | ~30 s after boot | 32 048 B | 27 872 B | +0.3 kB heap, +1.0 kB max block; RSSI −66 dBm; SHT30 reports |
 | 2026-12-14 | 2026.8.2 | esp32-36f Salon flat (before flash) | long uptime (last reset: power-on) | 254 268 B | 233 472 B | RSSI −63 dBm |
 | 2026-12-14 | **2026.11.3** | esp32-36f Salon flat, **flashed** 20:54 (2nd OTA) | ~1.5 min after boot | 257 972 B | 237 568 B | +3.7 kB heap, +4 kB max block vs 8.2; RSSI −65 dBm; replay 1 106 B of 2 kB, 0 dropped; ENS160 reports after 3-min warm-up |
+| 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat, **recheck 22:56** | ~2.5 h (boot 20:27) | 31 312 B | 26 624 B | −0.7 kB / max block −1.2 kB vs ~30 s sample, still above 11.0 (31 720 B); no reset since flash; RSSI −69 |
+| 2026-12-14 | 2026.11.3 | esp32-36f Salon flat, **recheck 22:56** | ~2 h (boot 20:54) | 257 984 B | 237 568 B | flat; no reset since flash; RSSI −62 |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

@@ -61,7 +61,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
   ![ESP32-C3 super-mini pinout back image](pinouts/ESP32c3_pinout_back.jpeg "ESP32-C3 super-mini pinout back")
   ![ESP32-C3 super-mini pinout front image](pinouts/ESP32c3_pinout_front.jpeg "ESP32-C3 super-mini pinout front")
 
-- 2x **ESP32-C3 super mini plus** (RGB led + IPEX option)
+- 4x **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14)
 
   > Pinout is the same as ESP32-C3 super mini.
   >
@@ -78,6 +78,14 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 - 1x **ESP32-C6 mini** (dev board with 1.27mm pins)
 
   ![ESP32-C6 mini image](pinouts/ESP32c6_mini.png "ESP32-C6 mini")
+
+- 1x **ESP32-C5 N4 super mini v1.0** (19 x 24 mm, dual-band Wi-Fi 2.4/5 GHz) (+1 on 2026-12-14)
+
+  ![ESP32-C5 super-mini pinout image](pinouts/ESP32c5_supermini_pinout.jpg "ESP32-C5 super-mini pinout")
+
+  > Pins (USB-C at the bottom): left IO0, IO1, IO2, IO3, IO4, RST, 3V3, GND, VIN (5V); right IO15, IO14 (TX), IO12 (RX), IO10, IO9, IO8, IO7, IO6, IO5.
+  >
+  > Note: one red LED on board (GPIO not labelled on the pinout); RST and BOOT buttons; IPEX antenna connector.
 
 - 1x **ESP32-C6 supermini**
 
@@ -271,7 +279,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 
 - 1x ESP12 development board, fits ESP12E, ESP12F
 - 1x ESP32 development board
-- 6x ESP32C3 pin board (require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
+- 8x ESP32C3 pin board (+2 on 2026-12-14; require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
   ![ESP32C3 expansion board](pinouts/esp32-c3-super-mini-breakout-expansion-board.jpg "ESP32C3 expansion board")
 - 1x ESP32C6 pin board
 

@@ -28,6 +28,7 @@
 # FLUX, 20261108, esp32-32 (RGB rig) now uses 0_DEV/esp32c3plus_dev.yaml; 0_DEV/esp32c3_dev.yaml is the plain C3 supermini used by esp32-31
 # FLUX, 20261129, added esp12f-26 (Bedroom, flat) run line on 0_DEV/esp12f_TH_S.yaml — temporary SHT30 device
 # FLUX, 20261129, renamed esp12f-26 → esp12f-26f (f = flat site, like esp32-36f)
+# FLUX, 20261214, added esp32-45f (ESP32-C5 super mini, flat) run line on 0_DEV/esp32c5_dev.yaml
 
 #*###########################
 #* Check Python VENV
@@ -136,6 +137,7 @@ esphome -s devicename esp32-32 -s updates 15s -s room Test32c3rgb -s mqtt_locati
 esphome -s devicename esp32-33 -s updates 1min -s room Test32s3rgb -s mqtt_location measures -s mqtt_room test32s3rgb run 0_DEV/esp32s3_dev.yaml
 esphome -s devicename esp32-34 -s updates 1min -s room Test32s2 -s mqtt_location measures -s mqtt_room test32s2 run 0_DEV/esp32s2_dev.yaml
 esphome -s devicename esp32-36f -s updates 30s -s room Salon -s mqtt_location flat -s mqtt_room salon run 0_DEV/esp32c6_dev.yaml
+esphome -s devicename esp32-45f -s updates 1min -s room Test32c5 -s mqtt_location flat -s mqtt_room test32c5 run 0_DEV/esp32c5_dev.yaml  # ESP32-C5 super mini (dual-band Wi-Fi), .nam
 esphome -s devicename esp32-37 -s updates 1min -s room Test32s3mini -s mqtt_location measures -s mqtt_room test32s3mini run 0_DEV/esp32s3supermini_dev.yaml
 esphome -s devicename esp32-38 -s updates 1min -s room Test32ttgo -s mqtt_location measures -s mqtt_room test32ttgo run 0_DEV/esp32_display_ttgo.yaml
 
