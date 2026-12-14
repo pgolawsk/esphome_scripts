@@ -10,6 +10,7 @@
 # FLUX, 20261214, 5 GHz test: fast_connect off + wifi band_mode 5GHZ (inline package); SENSORS on 5 GHz exists only on the flat's flint3 (ch 36-48)
 # FLUX, 20261214, added blue on-board LED (GPIO23 per Pawelo, polarity to verify) as light + led_cycle switch
 # FLUX, 20261214, 5 GHz test OK (ch 48, -59 dBm); band_mode back to AUTO on Pawelo's request (strongest AP of either band at connect)
+# FLUX, 20261215, blue LED is active low: GPIO23 inverted: true (confirmed by Pawelo)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -125,8 +126,8 @@ button:
   - !include {file: ../buttons/scan_wifi_button.yaml}
 
 output:
-  # LED blue on board (GPIO23 per Pawelo; red LED is power only)
-  - !include {file: ../outputs/led.yaml, vars: {ix: "blue", gpio: "GPIO23", inverted: false}}
+  # LED blue on board (GPIO23, active low, confirmed 20261215; red LED is power only)
+  - !include {file: ../outputs/led.yaml, vars: {ix: "blue", gpio: "GPIO23", inverted: true}}
 
 light:
   - !include {file: ../lights/led.yaml, vars: {ix: "blue", platform: "binary", off_delay: "1days", entity_category: ""}}
