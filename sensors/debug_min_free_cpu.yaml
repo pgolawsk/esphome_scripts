@@ -1,0 +1,11 @@
+---
+#* ESP debug information - lowest free heap since boot and CPU frequency, ESP32 family
+#! needs the debug interface (interfaces/debug.yaml); kept out of sensors/debug.yaml because min_free is ESP32-only
+#? no vars; names use $devicename
+# FLUX, 20261215, created from the inline debug sensor in 0_DEV/esp32c5_dev.yaml
+
+platform: debug
+min_free:
+  name: "$devicename Heap Min Free"
+cpu_frequency:
+  name: "$devicename CPU Frequency"

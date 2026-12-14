@@ -148,6 +148,15 @@ sensor:
   - !include { file: ../sensors/temp_hum_sht3x.yaml, vars: { ix: "", bus_id: "bus_a", address: "0x44" } }
 ```
 
+### Device files: no inline components (hard rule)
+
+Device files (every stage folder: `0_DEV/`, `1_UAT/`, `2_PROD/`, and any future `N_NAME/`) contain no component definitions. Every sensor / binary_sensor / text_sensor / output / light / switch / button / display comes in by `!include` from its category folder, with vars. Exception only with a marker comment `# inline-ok: <reason>` on the `- platform:` line.
+
+- No matching include yet → create one in the category folder (Jinja defaults `${var | default(...)}` for optional vars), then `- !include` it.
+- Enforced by the pre-commit hook `no-inline-components` (`tools/check_no_inline_components.py`): it fails on a **staged added line** in a `*.yaml` under a stage folder (`files: ^[0-9]_[A-Z]+/`) matching `^\s*- platform:` without `# inline-ok:`.
+- Inline blocks that predate the rule (11 device files on 20261215, e.g. epaper displays in esp32-05 / esp32-35 / esp32c3_dev and the `0_DEV/esp32_display_*` files, `miniss_dev`, `mac_host`) are legacy: the hook checks added lines only, so edits around them pass. Do not copy them as precedent.
+- The hook is a guard, not a full check: it sees only list items that start with `- platform:` (not e.g. `- id: x` followed by `platform:`), and only stage folders named `<digit>_<CAPITALS>/`.
+
 ### GPIO and Hardware Conventions
 
 - GPIO pins specified as `GPIOXX` (e.g., `GPIO4`, `GPIO16`)
@@ -259,7 +268,7 @@ This is documented behavior, not a quirk. It is stable across ESPHome versions; 
 ## ESPHome Patterns Used in This Repo
 
 - **Substitutions** — every device file opens with a `substitutions:` block (`devicename`, `room`, `mqtt_room`, `board`, `flash_size`, etc.). CLI `-s key value` overrides them at flash time. Idiomatic ESPHome, used universally.
-- **`<<: !include`** for component lists — under `sensor:`, `binary_sensor:`, `output:`, `light:`, `switch:`, `button:`. Each list item is `- !include { file: ../sensors/foo.yaml, vars: { ix: "", bus_id: "bus_a", address: "0x44" } }`.
+- **`<<: !include`** for component lists — under `sensor:`, `binary_sensor:`, `text_sensor:`, `output:`, `light:`, `switch:`, `button:`, `display:`. Each list item is `- !include { file: ../sensors/foo.yaml, vars: { ix: "", bus_id: "bus_a", address: "0x44" } }`. Mandatory, not optional — see "Device files: no inline components (hard rule)".
 - **`packages:`** for grouped includes (modern, deterministic merge semantics) — canonical examples: `2_PROD/esp32-06_Garden_Gateway.yaml` (door cover template extended later), `2_PROD/esp32-14_Salon.yaml` (I2S media player + per-remote IR button sets).
 - **`!extend`** for surgical merge into a package-loaded list — canonical example: `2_PROD/esp32-06_Garden_Gateway.yaml` (`- id: !extend door_cover`) extends the `door_cover` declared by a package include.
 - **Secrets** — `secrets.yaml` (gitignored, see `.gitignore:4`) holds WiFi/MQTT/API credentials; refer to them with `!secret <name>`. Three layers of pre-commit secret-detection enforce no leaks.

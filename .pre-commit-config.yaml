@@ -62,3 +62,9 @@ repos:
         types: [yaml]
         files: ^(0_DEV|1_UAT|2_PROD)/
         exclude: ^(deprecated/|.*/\.esphome/|.*/build/)
+
+      - id: no-inline-components
+        name: device files (0_DEV/1_UAT/2_PROD) add no inline `- platform:` (use an include or `# inline-ok:`)
+        entry: tools/check_no_inline_components.py
+        language: python
+        files: ^[0-9]_[A-Z]+/.*\.yaml$  # every stage folder (0_DEV, 1_UAT, 2_PROD, future N_XXX)

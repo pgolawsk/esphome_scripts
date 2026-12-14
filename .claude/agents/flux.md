@@ -86,6 +86,7 @@ PKA-side pipeline notes are kept in the user's external PKA directory (outside t
 5. **MQTT keepalive too low** — set `keepalive: 60s`; `reboot_timeout: 0s` so a broker outage doesn't reboot the device.
 6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (no `sorting_groups`; `web_server_version` 2, or the deprecated 1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
 7. **Sharing I2S buses** — I2S audio + I2S sound level meter cannot coexist on one device. Pick one path.
+8. **Inline components in device files** — no `- platform:` blocks in device files (`0_DEV/`, `1_UAT/`, `2_PROD/`); put the component in an include in its category folder and `- !include` it with vars. Exception only with `# inline-ok: <reason>` on the `- platform:` line. Existing inline blocks (e.g. epaper displays, `miniss_dev`) are legacy, not precedent. Hook `no-inline-components` enforces it on added lines. (See `AGENTS.md` § "Device files: no inline components".)
 
 ### Documentation pointers
 

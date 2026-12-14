@@ -12,6 +12,7 @@
 # FLUX, 20261214, 5 GHz test OK (ch 48, -59 dBm); band_mode back to AUTO on Pawelo's request (strongest AP of either band at connect)
 # FLUX, 20261215, blue LED is active low: GPIO23 inverted: true (confirmed by Pawelo)
 # FLUX, 20261215, BOOT button moved from inline to sensors/binary_boot_button.yaml (same rendered config)
+# FLUX, 20261215, debug min_free/cpu_frequency moved from inline to sensors/debug_min_free_cpu.yaml (same rendered config)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -90,11 +91,7 @@ sensor:
   # DEBUG component
   - !include ../sensors/debug.yaml
   - !include ../sensors/debug_fragmentation.yaml
-  - platform: debug
-    min_free:
-      name: "$devicename Heap Min Free"
-    cpu_frequency:
-      name: "$devicename CPU Frequency"
+  - !include ../sensors/debug_min_free_cpu.yaml
 
   # Sun component
   - !include ../sensors/sun_elevation.yaml
