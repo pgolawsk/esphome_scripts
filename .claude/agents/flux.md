@@ -198,6 +198,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 - `esphome-overrides/` — local fork of ESPHome with `refresh.sh` to re-pull. Used when waiting on an upstream PR.
 - `fonts/` — Roboto + MaterialDesignIcons TTFs for displays; `fonts_lillygoT5_display.yaml`, `fonts_weact_display.yaml` configure typography.
 - `docs/components/` — locally-curated component notes (separate from the upstream clone at `../esphome-docs/`, if present as a sibling).
+- `docs/board_experience.md` — our own dated board/chip measurements (`[OURS/SRC/DOCS …]` tags); write to it at the moment of measuring.
 - `tests/` — `test_fram.yaml`, `test_nvm_fram_i2c.yaml`, `test_prometheus.yaml` smoke configs.
 
 ### Root-level documents

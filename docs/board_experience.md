@@ -1,0 +1,45 @@
+# Board / chip experience — what we measured or saw
+
+Our own findings on ESP chips and boards, written when measured, next to the YAML and the commits.
+Datasheet and changelog facts belong elsewhere (PKA chip guide); this file holds what happened on **our** boards.
+
+Do not duplicate here:
+- ESPHome-version bugs and workarounds → `upgrade/KNOWN_ISSUES.md`
+- RAM / flash / heap per device and release → `upgrade/MEMORY_LOG.md`
+
+## How to read and write entries
+
+Every line carries one tag, so spec and experience can be told apart at a glance:
+
+- `[OURS YYYY-MM-DD · ESPHome <ver> · <source>]` — measured or seen on our board. Valid only for that board, ESPHome version, AP and placement; it may go stale.
+- `[SRC YYYY-MM-DD · ESPHome <ver> · <file>]` — read in the ESPHome source of that version (not measured).
+- `[DOCS YYYY-MM-DD · <page>]` — read in docs, not checked in source or on a board.
+
+`<source>` is a commit hash, a device log, or the agent/person who saw it (e.g. `GATE`, `Pawelo`).
+A newer measurement that differs: strike the old line (`~~...~~ superseded YYYY-MM-DD, see below`) and add the new one under it. Never delete old lines silently.
+No secrets, IPs or MACs; SSID and AP names are fine.
+
+---
+
+## ESP32-C5
+
+### ESP32-C5 N4 super mini v1.0 — esp32-45f (`0_DEV/esp32c5_dev.yaml`, flat, IPEX external antenna)
+
+**Wi-Fi bands**
+
+- 2.4 GHz −53/−54 dBm vs 5 GHz −58…−60 dBm from the same AP (flint3, wlan06 BSSID confirmed by GATE), same antenna and placement → 5 GHz ~5–6 dB weaker here. `[OURS 2026-12-14 · ESPHome 2026.11.3 · 5219fd0, FLUX + GATE]`
+- First 5 GHz connect (`band_mode: 5GHZ`): ch 48, joined ~11.6 s after boot; two "Unknown connection status 0" + adapter restart at boot, then OK. `[OURS 2026-12-14 · ESPHome 2026.11.3 · 5219fd0]`
+- After `5GHZ` → `AUTO` (fast_connect still off, so a fresh scan) it joined 5 GHz again: ch 48, −57/−58 dBm, at 13.5 s, no connection-status errors. Note: 2.4 GHz had read a few dB stronger earlier, so AUTO did **not** obviously pick the strongest RSSI here — not explained yet. `[OURS 2026-12-14 · ESPHome 2026.11.3 · d21f8b0]`
+- With `fast_connect: true` the board goes back to the remembered AP/channel (it had been on 2.4 GHz); moving it to 5 GHz was done with `fast_connect: false`. `[OURS 2026-12-14 · ESPHome 2026.11.3 · 5219fd0]`
+- SENSORS on 5 GHz exists only at the flat: flint3 `iot5g`, channel 48 pinned (flint3 5 GHz allows ch 36–48 only, no DFS). With `band_mode: 5GHZ` and no 5 GHz SENSORS in range the board joins nothing (Recovery AP, revert over USB). `[OURS 2026-12-14 · AP config · GATE]`
+
+**Wi-Fi band_mode — source facts (context for the lines above)**
+
+- `band_mode` (`AUTO` / `2.4GHZ` / `5GHZ`) validates only on ESP32-C5; default when unset is `AUTO`; it is passed straight to `esp_wifi_set_band_mode()`. `[SRC 2026-12-15 · ESPHome 2026.11.3 · components/wifi/__init__.py, wifi_component.h, wifi_component_esp_idf.cpp]`
+- In this version a saved fast_connect channel that the forced band does not allow (e.g. ch < 36 with `5GHZ`) is ignored with a warning, so `fast_connect: true` + a forced band should not pin the old band. Not tested on the board; with `AUTO` there is no such check. `[SRC 2026-12-15 · ESPHome 2026.11.3 · wifi_component.cpp]`
+- How `AUTO` chooses between bands (by RSSI, no 5 GHz preference) is the ESP-IDF behaviour as read in the docs on 2026-12-14; not checked in IDF source. `[DOCS 2026-12-14 · esphome.io wifi + ESP-IDF Wi-Fi guide]`
+
+**Board I/O**
+
+- Blue on-board LED on GPIO23 is active low (`inverted: true`): it was lit with the light OFF before the fix. `[OURS 2026-12-15 · ESPHome 2026.11.3 · c15f182, Pawelo]`
+- BOOT button on GPIO28 (strapping pin: read only after boot, do not hold at power-on). `[OURS 2026-12-14 · ESPHome 2026.11.3 · Pawelo]`

@@ -302,6 +302,14 @@ These conventions apply to every edit in this repo regardless of which agent or 
 
 `AGENTS.md` (this file), `.claude/agents/flux.md` (FLUX persona), `.yamllint`, `.pre-commit-config.yaml`, `secrets_example.yaml`. Read `COMMUNICATION.md` (Larry ↔ agent protocol) when handling `inbox/` items; read `BACKLOG.md` (cleanup state) before proposing a structural change or when a task cites an item (the SessionStart hook already lists the top five).
 
+### Larry's briefs: goal, not method
+
+Larry's briefs give the goal, the hard limits and what is decided. You read the current state yourself, choose the method, and say in your reply what you chose and why. Changes on Pawelo's devices still need his OK every time.
+
+### Board experience: write it when you measure
+
+What we measure or see on a board (RSSI, band behaviour, LED polarity, boot quirks) goes into `docs/board_experience.md` at the moment of measuring, tagged `[OURS date · ESPHome ver · source]` per its header. Version bugs stay in `upgrade/KNOWN_ISSUES.md`, memory figures in `upgrade/MEMORY_LOG.md`.
+
 ### Version-history convention (mandatory on every YAML edit)
 
 Every device script and include file has a version-history comment block near the top (after `#*` header comments). **On every edit to a YAML file in this repo, append a new line at the END of that block** (after the last existing entry) in the format `# <Author>, YYYYMMDD, short description of the change`. The block grows top→bottom chronologically: oldest entries at the top, newest at the bottom. Author attribution rules:
@@ -344,6 +352,7 @@ If `esphome compile` fails on a **pre-existing bug** not introduced by your chan
 
 - ESPHome loader source: `../esphome/esphome/yaml_util.py` (sibling clone, if present) — `construct_yaml_map`. Fall back to upstream on GitHub when the clone is absent.
 - Upgrade pipeline (PKA): kept in the user's external PKA directory; optional context, not required for in-repo execution.
+- Board / chip experience (ours, dated, may go stale): `docs/board_experience.md`.
 - ESPHome upgrade SOP: `upgrade/SOP_upgrade.md` — step-by-step procedure; `upgrade/COMPONENTS.md` — component inventory; `upgrade/ESPHOME_<version>.md` — per-release impact analysis. FLUX owns this workflow.
 - ESPHome packages docs: `https://esphome.io/components/packages.html`
 - YAML 1.1 merge spec: `https://yaml.org/type/merge.html`
