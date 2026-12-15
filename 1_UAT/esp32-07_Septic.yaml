@@ -1,0 +1,76 @@
+---
+# * ESP32-C3 Septic script: Haba MULTI BIO septic plant status (RS485, receive-only) and SHT30 air probe in the outdoor well
+# * Please read README.md for details
+# * For pinout see: file://../pinouts/ESP32c3_pinout_front.jpeg and file://../pinouts/ESP32c3_pinout_back.jpeg
+#! RS485 is RECEIVE-ONLY: module TXD to GPIO3, module RXD (DI) tied to 3.3V, never to an ESP pin (see sensors/set_haba_rs485.yaml header)
+###
+# FLUX, 20261215, created as the final Haba device (decision 2026-11-29: well node with SHT30), from the esp32-32 sniffer setup in 0_DEV/esp32c3plus_dev.yaml; new C3 board, first flash over USB; in 1_UAT until it runs in the well
+
+# ! run with this command to override substitutions
+# esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
+# here are default values if those are not given via command line
+
+substitutions:
+  devices: "Haba septic plant status via RS485 (receive-only), Temperature and Humidity via SHT30"
+  version: "20261215"
+  fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect
+
+  # required by ../includes/board_esp32_variant.yaml script
+  framework_type: esp-idf  # "arduino" or "esp-idf"
+  board_variant: "c3"  # empty for ESP32, other values to display like c3, c6, s2, s3
+  board: "esp32-c3-devkitm-1"
+
+  devicename: esp32-07
+  updates: "30s"
+  room: Septic  # friendly name of room to display in HA/Web
+  # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
+  # by default it's also published under <devicename>/<id_sensor>
+  mqtt_location: outside
+  mqtt_room: septic
+
+# Override some settings included below in _board_ setup
+<<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
+# wifi: default (wifi.yaml via board). To switch — see includes/wifi.yaml header for variants.
+
+# Include basics of a board
+<<: !include {file: ../includes/board_esp32_variant.yaml, vars: {}}
+
+# Include interfaces needed
+<<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+<<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO21", scl: "GPIO20"}}
+
+packages:
+  # Haba septic plant controller, RECEIVE-ONLY. Module TXD on GPIO3; module RXD tied to 3.3V (NOT an ESP pin)
+  haba: !include {file: ../sensors/set_haba_rs485.yaml, vars: {ix: "", uart_id: "uart_rs485", rx_pin: "GPIO3"}}
+
+text_sensor:
+  - !include ../sensors/text_uptime.yaml
+  - !include ../sensors/text_uptime_boot.yaml
+  - !include ../sensors/text_version.yaml
+  - !include ../sensors/text_wifi_info.yaml
+
+  # DEBUG component
+  - !include ../sensors/text_debug.yaml
+
+binary_sensor:
+  # HA Connected
+  - !include ../sensors/binary_ha_connected.yaml
+
+sensor:
+  - !include ../sensors/temp_internal.yaml  # die temperature, kept to compare with the SHT30 (sniffer fit 2026-11-29)
+  - !include ../sensors/uptime.yaml
+  - !include ../sensors/uptime_boot.yaml
+  - !include ../sensors/wifi_signal.yaml
+  - !include ../sensors/wifi_strength.yaml
+  - !include ../sensors/wifi_channel.yaml
+
+  # DEBUG component
+  - !include ../sensors/debug.yaml
+
+  # Temperature and Humidity in the well (SHT30 probe; heater off, review condensation after the first frosty weeks)
+  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
+
+button:
+  # Restart buttons
+  - !include {file: ../buttons/restart_button.yaml}
+  - !include {file: ../buttons/safe_mode_restart_button.yaml}
