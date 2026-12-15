@@ -43,3 +43,16 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 
 - Blue on-board LED on GPIO23 is active low (`inverted: true`): it was lit with the light OFF before the fix. `[OURS 2026-12-15 · ESPHome 2026.11.3 · c15f182, Pawelo]`
 - BOOT button on GPIO28 (strapping pin: read only after boot, do not hold at power-on). `[OURS 2026-12-14 · ESPHome 2026.11.3 · Pawelo]`
+
+**Flash driver**
+
+- Boot log asked for `flash_chip: generic`; with it the GD + BOYA vendor drivers drop out: IRAM −1 178 B, HP SRAM −1 457 B, no warning after OTA. `[OURS 2026-12-15 · ESPHome 2026.11.3 · f321528]`
+
+## ESP32-C3
+
+### ESP32-C3 super mini plus — esp32-07 (`1_UAT/esp32-07_Septic.yaml`, UAT on the desk)
+
+- WS2812 RGB LED on GPIO8 (`esp32_rmt_led_strip`, `rmt_symbols: 48`) works and is controllable from the web UI. `[OURS 2026-12-15 · ESPHome 2026.11.3 · 5434955, Pawelo]`
+- No separate blue user LED found on this board (Pawelo, by eye). Web sources disagree on the Plus revisions (blue LED sharing GPIO8 with the WS2812 data line vs none), so this holds for this board only. `[OURS 2026-12-15 · ESPHome 2026.11.3 · Pawelo]`
+- Boot log asked for `flash_chip: generic` (same as the C5); with it RAM −2 321 B, flash −2 313 B, warning gone. `[OURS 2026-12-15 · ESPHome 2026.11.3 · 1396809]`
+- Every boot on 2026-12-15 (3 USB flashes): the first Wi-Fi attempt to SENSORS fails ("Authentication Failed" once, "Connecting to network failed" on the others), the retry ~4 s later connects. Not investigated. `[OURS 2026-12-15 · ESPHome 2026.11.3 · device serial log]`
