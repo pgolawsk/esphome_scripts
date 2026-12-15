@@ -78,6 +78,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-15 | 2026.11.3 | esp32-45f Test32c5 flat | + `flash_chip: generic` (inline package, hash 0x8a94dc2a); no vendor flash driver linked | 146 427 B HP SRAM (45.6%; IRAM `.text` 86 650, `.data` 14 905, `.bss` 44 776) | 1 257 379 B (68.5%) | vs baseline: IRAM −1 178 B, `.data` −279 B, HP SRAM −1 457 B, flash −1 563 B |
 | 2026-12-15 | 2026.11.3 | esp32-07 Septic (`1_UAT/esp32-07_Septic.yaml`, ESP32-C3) | ESP-IDF, recommended, boot buffer 2 kB; Haba RS485 package + SHT30 (hash 0xa539608f) | 112 750 B (35.1% of 321 296) | 1 134 768 B (61.8% of 1 835 008) | compile only (before the first USB flash) |
 | 2026-12-15 | 2026.11.3 | esp32-07 Septic UAT | + `mqtt_location: test` (hash 0xa0a8d6bb) | 112 750 B (35.1%) | 1 134 736 B (61.8%) | **first flash over USB 18:35**; boots, Wi-Fi + MQTT up in ~7 s; SHT30 marked FAILED (I2C err=2 at 0x44), no Haba frames (bus not connected); `Set flash_chip: generic` warning also on this C3 |
+| 2026-12-15 | 2026.11.3 | esp32-07 Septic UAT | + RGB LED (esp32_rmt_led_strip, GPIO8, 48 symbols), factory reset + shutdown buttons (hash 0xf7754536) | 118 642 B (36.9%) | 1 196 700 B (65.2%) | **flashed over USB 18:43**; RAM +5 892 B, flash +61 964 B vs 18:35 build; Wi-Fi (1 retry) + MQTT up in ~4 s |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + `sensors/wifi_channel.yaml` (hash 0x2855c5d1) | as above | 163 968 B (36.3%) | 1 259 776 B (68.7%) | **flashed OTA 23:18**; RAM +120 B, flash +534 B |
 
 ## Runtime heap (flashed devices)

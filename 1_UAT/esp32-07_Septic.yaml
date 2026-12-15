@@ -1,11 +1,12 @@
 ---
-# * ESP32-C3 Septic script: Haba MULTI BIO septic plant status (RS485, receive-only) and SHT30 air probe in the outdoor well
+# * ESP32-C3 (super mini plus) Septic script: Haba MULTI BIO septic plant status (RS485, receive-only) and SHT30 air probe in the outdoor well
 # * Please read README.md for details
 # * For pinout see: file://../pinouts/ESP32c3_pinout_front.jpeg and file://../pinouts/ESP32c3_pinout_back.jpeg
 #! RS485 is RECEIVE-ONLY: module TXD to GPIO3, module RXD (DI) tied to 3.3V, never to an ESP pin (see sensors/set_haba_rs485.yaml header)
 ###
 # FLUX, 20261215, created as the final Haba device (decision 2026-11-29: well node with SHT30), from the esp32-32 sniffer setup in 0_DEV/esp32c3plus_dev.yaml; new C3 board, first flash over USB; in 1_UAT until it runs in the well
 # FLUX, 20261215, UAT: mqtt_location test (topics test/septic/*); PROD will use outside
+# FLUX, 20261215, board is a C3 supermini plus: added RGB LED (WS2812 on GPIO8) and factory reset + shutdown buttons (same button set as esp32-36)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -72,6 +73,12 @@ sensor:
   - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
 
 button:
-  # Restart buttons
+  # Restart, reset and shutdown buttons
   - !include {file: ../buttons/restart_button.yaml}
   - !include {file: ../buttons/safe_mode_restart_button.yaml}
+  - !include {file: ../buttons/factory_reset_button.yaml}
+  - !include {file: ../buttons/shutdown_button.yaml}
+
+light:
+  # LED RGB (C3 supermini plus, WS2812 on GPIO8)
+  - !include {file: ../lights/led_rgb.yaml, vars: {ix: "", gpio: "GPIO8", entity_category: "", rmt_symbols: 48}}  # note: rmt_symbols block size is 48 symbols on C3
