@@ -153,6 +153,15 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 **Effort:** M
 **Severity:** Minor
 
+### 90. `includes/globals_display_cycle.yaml` needs `restore`, but some 0_DEV files include it without vars, so `esphome config` fails
+
+**Where:** `includes/globals_display_cycle.yaml:11` `restore_value: ${restore}` (added 20260307, no Jinja default). PROD passes the var (`2_PROD/esp32-05_Shades_WinterGardenUpp.yaml:116` `restore: false`, `2_PROD/esp32-35_Pump_Garage.yaml:129` `restore: true`). The plain `<<: !include ../includes/globals_display_cycle.yaml` stays in `0_DEV/esp32_dev_display.yaml:80`, `0_DEV/esp32-05_Shades_WinterGardenUpp.yaml:103`, `0_DEV/esp32_display_weact.yaml:89`, `0_DEV/esp32_display_lillygoT5.yaml:85`, `0_DEV/esp32c3_dev.yaml:343`.
+**What:** Found 2026-12-15 by FLUX (Larry's check of `72bbd5c`, ESPHome 2026.11.3). `esphome config` gives `globals: Expected boolean value, but cannot convert ${restore} to a boolean` on `esp32_dev_display`, `0_DEV/esp32-05_Shades_WinterGardenUpp` and `esp32_display_weact`. `esp32c3_dev` passes. `esp32_display_lillygoT5` fails earlier on `psram` (a separate issue, not looked into). PROD is not affected.
+**Why fix:** These DEV files fail the upgrade compile sweep. Anyone who copies one gets a broken config.
+**Suggested fix (proposal, nothing applied):** either `restore_value: ${restore | default(false)}` in the include (one line, mirrors the Jinja default pattern), or pass `vars: {restore: false}` in each DEV file. Check the `lillygoT5` `psram` error separately.
+**Effort:** S
+**Severity:** Minor
+
 ---
 
 ## C. esphome_min_version drift & central source
