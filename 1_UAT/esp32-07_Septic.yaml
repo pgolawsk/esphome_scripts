@@ -7,6 +7,7 @@
 # FLUX, 20261215, created as the final Haba device (decision 2026-11-29: well node with SHT30), from the esp32-32 sniffer setup in 0_DEV/esp32c3plus_dev.yaml; new C3 board, first flash over USB; in 1_UAT until it runs in the well
 # FLUX, 20261215, UAT: mqtt_location test (topics test/septic/*); PROD will use outside
 # FLUX, 20261215, board is a C3 supermini plus: added RGB LED (WS2812 on GPIO8) and factory reset + shutdown buttons (same button set as esp32-36)
+# FLUX, 20261215, flash_chip: generic (inline package): the boot log named the generic flash driver (same as 0_DEV/esp32c5_dev.yaml)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -44,6 +45,13 @@ substitutions:
 packages:
   # Haba septic plant controller, RECEIVE-ONLY. Module TXD on GPIO3; module RXD tied to 3.3V (NOT an ESP pin)
   haba: !include {file: ../sensors/set_haba_rs485.yaml, vars: {ix: "", uart_id: "uart_rs485", rx_pin: "GPIO3"}}
+
+  #? flash_chip: link only the flash driver this chip uses; the boot log ("Set flash_chip: generic ...") named the generic one
+  flash_driver:
+    esp32:
+      framework:
+        advanced:
+          flash_chip: generic
 
 text_sensor:
   - !include ../sensors/text_uptime.yaml
