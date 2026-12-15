@@ -1,6 +1,7 @@
 ---
 #* Level percentage sensor on template, based on distance
 # Pawelo, 20240303, created based on https://www.tastethecode.com/making-a-pellet-level-monitor-with-hc-sr04-and-esp8266
+# FLUX, 20261215, no distance (NaN, e.g. sensor timeout) gives NaN instead of 100 % (int cast of NaN; seen on esp32-07 Sewage)
 
 platform: template
 name: "${thing} Level"
@@ -10,6 +11,7 @@ unit_of_measurement: "%"
 accuracy_decimals: 0
 # device_class: battery
 lambda: |-
+  if (std::isnan(id(distance${ix})->state)) {return NAN;}
   int y = (id(distance${ix})->state - ${empty_distance})/(${full_distance}-${empty_distance})*100;
   if (y < 0) {return 0;}
   if (y > 100) {return 100;}
