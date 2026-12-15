@@ -1,5 +1,5 @@
 ---
-# * ESP32-C3 (super mini plus) Septic script: Haba MULTI BIO septic plant status (RS485, receive-only) and SHT30 air probe in the outdoor well
+# * ESP32-C3 (super mini plus) Sewage script: Haba MULTI BIO sewage treatment plant status (RS485, receive-only), SHT30 air probe in the tank, SHT30 inside the box, RCWL-1670 water level in the tank
 # * Please read README.md for details
 # * For pinout see: file://../pinouts/ESP32c3_pinout_front.jpeg and file://../pinouts/ESP32c3_pinout_back.jpeg
 #! RS485 is RECEIVE-ONLY: module TXD to GPIO3, module RXD (DI) tied to 3.3V, never to an ESP pin (see sensors/set_haba_rs485.yaml header)
@@ -8,13 +8,15 @@
 # FLUX, 20261215, UAT: mqtt_location test (topics test/septic/*); PROD will use outside
 # FLUX, 20261215, board is a C3 supermini plus: added RGB LED (WS2812 on GPIO8) and factory reset + shutdown buttons (same button set as esp32-36)
 # FLUX, 20261215, flash_chip: generic (inline package): the boot log named the generic flash driver (same as 0_DEV/esp32c5_dev.yaml)
+# FLUX, 20261215, renamed Septic to Sewage (Haba MULTI BIO is an aerated sewage treatment plant, not a septic tank): file, room, mqtt_room
+# FLUX, 20261215, added SHT30 inside the box (0x45) and RCWL-1670 water level in the tank (GPIO5/GPIO6, median of 6, level % with rough distances to calibrate)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
 # here are default values if those are not given via command line
 
 substitutions:
-  devices: "Haba septic plant status via RS485 (receive-only), Temperature and Humidity via SHT30"
+  devices: "Haba sewage treatment plant status via RS485 (receive-only), Temperature and Humidity via SHT30 (tank and box), water level via RCWL-1670"
   version: "20261215"
   fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect
 
@@ -25,11 +27,11 @@ substitutions:
 
   devicename: esp32-07
   updates: "30s"
-  room: Septic  # friendly name of room to display in HA/Web
+  room: Sewage  # friendly name of room to display in HA/Web
   # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
   # by default it's also published under <devicename>/<id_sensor>
-  mqtt_location: test  # UAT only; set to outside at the promotion to 2_PROD (topics outside/septic/*)
-  mqtt_room: septic
+  mqtt_location: test  # UAT only; set to outside at the promotion to 2_PROD (topics outside/sewage/*)
+  mqtt_room: sewage
 
 # Override some settings included below in _board_ setup
 <<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
@@ -43,7 +45,7 @@ substitutions:
 <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO21", scl: "GPIO20"}}
 
 packages:
-  # Haba septic plant controller, RECEIVE-ONLY. Module TXD on GPIO3; module RXD tied to 3.3V (NOT an ESP pin)
+  # Haba sewage treatment plant controller, RECEIVE-ONLY. Module TXD on GPIO3; module RXD tied to 3.3V (NOT an ESP pin)
   haba: !include {file: ../sensors/set_haba_rs485.yaml, vars: {ix: "", uart_id: "uart_rs485", rx_pin: "GPIO3"}}
 
   #? flash_chip: link only the flash driver this chip uses; the boot log ("Set flash_chip: generic ...") named the generic one
@@ -77,8 +79,15 @@ sensor:
   # DEBUG component
   - !include ../sensors/debug.yaml
 
-  # Temperature and Humidity in the well (SHT30 probe; heater off, review condensation after the first frosty weeks)
+  # Temperature and Humidity in the tank (SHT30 probe; heater off, review condensation after the first frosty weeks)
   - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
+  # Temperature and Humidity inside the box (bare SHT30 module, ADDR to 3.3V)
+  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "Box", bus_id: "bus_a", address: "0x45"}}
+
+  # Water level in the tank (RCWL-1670 on 3.3V, HC-SR04 interface): one reading every 10 s, median of 6 published every minute
+  - !include {file: ../sensors/distance_hc-sr04.yaml, vars: {ix: "", trigger_pin: "GPIO5", echo_pin: "GPIO6", timeout: "3m", median_window: 6, updates: "10s"}}
+  #! full_distance / empty_distance are rough guesses: measure from the sensor face to the max water level and to the bottom after mounting
+  - !include {file: ../sensors/percentage_distance.yaml, vars: {ix: "", thing: "Sewage", full_distance: "0.30", empty_distance: "1.50", updates: "60s"}}
 
 button:
   # Restart, reset and shutdown buttons

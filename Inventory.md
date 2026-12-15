@@ -61,7 +61,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
   ![ESP32-C3 super-mini pinout back image](pinouts/ESP32c3_pinout_back.jpeg "ESP32-C3 super-mini pinout back")
   ![ESP32-C3 super-mini pinout front image](pinouts/ESP32c3_pinout_front.jpeg "ESP32-C3 super-mini pinout front")
 
-- 3x (-1) **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14; -1 for esp32-07 Septic)
+- 3x (-1) **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14; -1 for esp32-07 Sewage)
 
   > Pinout is the same as ESP32-C3 super mini.
   >
@@ -238,7 +238,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 - 6x `O` - **SGP30** - TVOC and eCO2
 - 0x `P` - **BME280** - Temperature, Humidity, Pressure
 - 2x `R` - **RC522** - RFID tag sensor
-- 11x `S` - **SHTx30** - Temperature and Humidity
+- 10x (-1) `S` - **SHTx30** - Temperature and Humidity (-1 for esp32-07 Sewage box)
 - 1x (-1) 1m `S` - **SHTx30** - Temperature and Humidity as waterproof probe
 - 0x `T` - **TCS3472** - Illuminance and Color(s)
 - 0x `U` - **LTR390** - UV and Illuminance
@@ -438,18 +438,20 @@ Components:
 - 1x DC 30V to DC 3.3V board
 - 1x XL74610 ideal diode (1.5-30V, 15-30A max) - to protect against reversed polarity
 
-#### Septic
+#### Sewage
 
-- UAT since: Dec 2026 (flashed 2026-12-15, not yet installed in the well; MQTT `test/septic` until PROD, then `outside/septic`)
-- Script `file://./1_UAT/esp32-07_Septic.yaml`
+- UAT since: Dec 2026 (flashed 2026-12-15, not yet installed in the well; MQTT `test/sewage` until PROD, then `outside/sewage`)
+- Script `file://./1_UAT/esp32-07_Sewage.yaml`
 
-ESP32c3 (super mini plus) board in the septic plant well: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer) and measures well air Temperature and Humidity. Powered from 5V USB-C power supply.
+ESP32c3 (super mini plus) board at the sewage treatment plant: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer), measures tank air and box Temperature and Humidity and the tank water level. Powered from 5V USB-C power supply.
 
 Components:
 
 - 1x ESP32-C3 super mini plus (RGB LED on GPIO8)
 - 1x ESP32C3 pin board
-- 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe (I2C GPIO21/GPIO20, 0x44)
+- 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe in the tank (I2C GPIO21/GPIO20, 0x44)
+- 1x `S` - SHTx30 - Temperature and Humidity inside the box (I2C, 0x45, ADDR to 3.3V)
+- 1x RCWL-1670 - Distance (acoustic, waterproof transducers) - tank water level (trigger GPIO5, echo GPIO6, 3.3V)
 - 1x RS485 to TTL - HW-519 (not isolated; TXD to GPIO3, RXD tied to 3.3V - receive-only)
 - 1x RS485 cable to the Haba controller A/B terminal: TBD
 - 1x white waterproof IP65 box

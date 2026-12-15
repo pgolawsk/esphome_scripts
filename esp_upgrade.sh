@@ -30,6 +30,7 @@
 # FLUX, 20261129, renamed esp12f-26 → esp12f-26f (f = flat site, like esp32-36f)
 # FLUX, 20261214, added esp32-45f (ESP32-C5 super mini, flat) run line on 0_DEV/esp32c5_dev.yaml
 # FLUX, 20261215, added esp32-07 (Septic, final Haba well node, ESP32-C3) UAT compile line (commented, like esp32-06) on 1_UAT/esp32-07_Septic.yaml
+# FLUX, 20261215, esp32-07 renamed Septic to Sewage (1_UAT/esp32-07_Sewage.yaml); compile line updated
 
 #*###########################
 #* Check Python VENV
@@ -122,7 +123,7 @@ esphome run 2_PROD/esp32-39_Attic.yaml
 
 #* Future devices via OTA (with "compile" instead of "run")
 # esphome compile 1_UAT/esp32-06_Garden_Gateway.yaml
-# esphome compile 1_UAT/esp32-07_Septic.yaml  # Haba RS485 receive-only + SHT30 in the well, ESP32-C3; first flash over USB
+# esphome compile 1_UAT/esp32-07_Sewage.yaml  # Haba RS485 receive-only + SHT30 tank/box + RCWL-1670 level, ESP32-C3; first flash over USB
 
 #* New exploring devices
 esphome -s devicename esp12f-29 -s updates 30s -s room Test -s mqtt_location measures -s mqtt_room test run 0_DEV/esp12f_dev.yaml

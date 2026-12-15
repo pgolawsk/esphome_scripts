@@ -103,7 +103,7 @@ Flash using the alias, e.g. `esp10`, `esp11`, etc.
 | Component | Usage in repo |
 |-----------|---------------|
 | `i2c` | Primary bus for most sensors (BH1750, BME680, SHT, etc.) |
-| `uart` | UART-based sensors (LD2410, LD2420, YF-B10); RS485 via HW-519 module (receive-only Haba decoder `sensors/set_haba_rs485.yaml` on esp32-07 Septic UAT and the esp32-32 sniffer) |
+| `uart` | UART-based sensors (LD2410, LD2420, YF-B10); RS485 via HW-519 module (receive-only Haba decoder `sensors/set_haba_rs485.yaml` on esp32-07 Sewage UAT and the esp32-32 sniffer) |
 | `modbus`, `modbus_controller` | Read-only FC04 polling of a GZAIR PT02 (`sensors/set_pt02_modbus.yaml`); package kept but not enabled on any device (commented out in `0_DEV/esp32c3plus_dev.yaml`) |
 | `one_wire` | DS18B20 temperature sensors |
 | `spi` | ePaper displays (Waveshare) |
@@ -136,7 +136,7 @@ Flash using the alias, e.g. `esp10`, `esp11`, etc.
 | LD2410B/C | UART | 24 GHz radar, presence detection |
 | LD2420 | UART | 24 GHz radar, multi-zone |
 | APDS9960 | I2C | Gesture + proximity + color |
-| HC-SR04 | GPIO | Ultrasonic distance |
+| HC-SR04 / RCWL-1670 | GPIO | Ultrasonic distance (`ultrasonic`; in use on esp32-07 Sewage water level, median filter) |
 | VL53L0X | I2C | Laser distance (ToF) |
 
 #### Power / Energy

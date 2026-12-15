@@ -1,15 +1,22 @@
 ---
-#* Distance sensor HC-SR04(P) configuration
+#* Distance sensor HC-SR04(P) configuration; also RCWL-1670 (same trigger/echo interface, runs on 3.3V)
+#? Optional vars: timeout (max distance, default "2m"), median_window (samples per published value, default 1 = every reading)
 # Pawelo, 20240303, created based on https://esphome.io/components/sensor/ultrasonic
+# FLUX, 20261215, optional timeout and median_window vars (for RCWL-1670 water level in the esp32-07 Sewage tank)
 
 platform: ultrasonic
 name: "$room Distance${ix}"
 trigger_pin: "${trigger_pin}"
 echo_pin: "${echo_pin}"
+timeout: ${timeout | default("2m")}
 accuracy_decimals: 2
 # unit_of_measurement: "m"
-# filters:
-#   - multiply: 1.0
+filters:
+  # median of N readings drops single false echoes (condensation on the transducers); N=1 passes every reading
+  - median:
+      window_size: ${median_window | default(1)}
+      send_every: ${median_window | default(1)}
+      send_first_at: 1
 id: distance${ix}
 # icon: mdi:arrow-expand-vertical
 state_topic: $devicename/distance${ix}
