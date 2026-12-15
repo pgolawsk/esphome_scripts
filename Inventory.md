@@ -61,7 +61,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
   ![ESP32-C3 super-mini pinout back image](pinouts/ESP32c3_pinout_back.jpeg "ESP32-C3 super-mini pinout back")
   ![ESP32-C3 super-mini pinout front image](pinouts/ESP32c3_pinout_front.jpeg "ESP32-C3 super-mini pinout front")
 
-- 4x **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14)
+- 3x (-1) **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14; -1 for esp32-07 Septic)
 
   > Pinout is the same as ESP32-C3 super mini.
   >
@@ -239,7 +239,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 - 0x `P` - **BME280** - Temperature, Humidity, Pressure
 - 2x `R` - **RC522** - RFID tag sensor
 - 11x `S` - **SHTx30** - Temperature and Humidity
-- 2x 1m `S` - **SHTx30** - Temperature and Humidity as waterproof probe
+- 1x (-1) 1m `S` - **SHTx30** - Temperature and Humidity as waterproof probe
 - 0x `T` - **TCS3472** - Illuminance and Color(s)
 - 0x `U` - **LTR390** - UV and Illuminance
 - 2x `V` - **VL53L0x** - Distance (laser)
@@ -271,7 +271,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 - 5x 2ch DC level converter 5V \<> 3.3V
 - 5x DC level converter 5V \<> 3.3V (I2C, SPI, UART)
 - 10x 4ch DC level converter 5V \<> 3.3V (I2C)
-- 2x **RS485 to TTL** (3.3 - 5V) - **HW-519**, automatic direction control (no DE/RE pins), not isolated; TTL side VCC/GND/TXD/RXD, bus side A/B (transceiver chip to be verified on the board: MAX485 vs MAX13487)
+- 1x (-1) **RS485 to TTL** (3.3 - 5V) - **HW-519**, automatic direction control (no DE/RE pins), not isolated; TTL side VCC/GND/TXD/RXD, bus side A/B (transceiver chip to be verified on the board: MAX485 vs MAX13487)
 - 2x **D4184** MOSFET (max 40V, 50A)
 - 4x **LR7843** MOSFET (max 30V, 161A)
 
@@ -279,7 +279,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 
 - 1x ESP12 development board, fits ESP12E, ESP12F
 - 1x ESP32 development board
-- 8x ESP32C3 pin board (+2 on 2026-12-14; require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
+- 7x (-1) ESP32C3 pin board (+2 on 2026-12-14; require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
   ![ESP32C3 expansion board](pinouts/esp32-c3-super-mini-breakout-expansion-board.jpg "ESP32C3 expansion board")
 - 1x ESP32C6 pin board
 
@@ -313,7 +313,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 
 #### Cases (width x hight x thickness)
 
-- 1 + 4x white waterproof IP65 box (various sizes)
+- 1 + 3x (-1) white waterproof IP65 box (various sizes)
 - 3x white plastic box 60mm x 30mm x 15mm
 - 4x white plastic box 90mm x 40mm x 15mm
 - 4x color buttons for a case
@@ -437,6 +437,22 @@ Components:
 - 1x `b/r` - 9032 - Passive Buzzer 9mm diameter x 3.2mm height
 - 1x DC 30V to DC 3.3V board
 - 1x XL74610 ideal diode (1.5-30V, 15-30A max) - to protect against reversed polarity
+
+#### Septic
+
+- UAT since: Dec 2026 (flashed 2026-12-15, not yet installed in the well; MQTT `test/septic` until PROD, then `outside/septic`)
+- Script `file://./1_UAT/esp32-07_Septic.yaml`
+
+ESP32c3 (super mini plus) board in the septic plant well: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer) and measures well air Temperature and Humidity. Powered from 5V USB-C power supply.
+
+Components:
+
+- 1x ESP32-C3 super mini plus (RGB LED on GPIO8)
+- 1x ESP32C3 pin board
+- 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe (I2C GPIO21/GPIO20, 0x44)
+- 1x RS485 to TTL - HW-519 (not isolated; TXD to GPIO3, RXD tied to 3.3V - receive-only)
+- 1x RS485 cable to the Haba controller A/B terminal: TBD
+- 1x white waterproof IP65 box
 
 #### Attic
 
