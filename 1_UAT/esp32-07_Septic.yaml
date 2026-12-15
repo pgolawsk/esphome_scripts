@@ -5,6 +5,7 @@
 #! RS485 is RECEIVE-ONLY: module TXD to GPIO3, module RXD (DI) tied to 3.3V, never to an ESP pin (see sensors/set_haba_rs485.yaml header)
 ###
 # FLUX, 20261215, created as the final Haba device (decision 2026-11-29: well node with SHT30), from the esp32-32 sniffer setup in 0_DEV/esp32c3plus_dev.yaml; new C3 board, first flash over USB; in 1_UAT until it runs in the well
+# FLUX, 20261215, UAT: mqtt_location test (topics test/septic/*); PROD will use outside
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -25,7 +26,7 @@ substitutions:
   room: Septic  # friendly name of room to display in HA/Web
   # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
   # by default it's also published under <devicename>/<id_sensor>
-  mqtt_location: outside
+  mqtt_location: test  # UAT only; set to outside at the promotion to 2_PROD (topics outside/septic/*)
   mqtt_room: septic
 
 # Override some settings included below in _board_ setup
