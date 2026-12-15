@@ -74,6 +74,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-13 | 2026.11.3 | esp32-06 Garden_Gateway | `sram1_as_iram: false`, `output_power: 10dB` | 55 620 B (30.8%) | 1 125 767 B (61.3%) | **flashed OTA 13:05 (PROD)**; was 8.2 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat (`0_DEV/esp32c6_dev.yaml`, ESP32-C6) | ESP-IDF, boot buffer 2 kB, AHT21 −3.3 / `hum_offset` 8.5 (hash 0x8a9822cb) | 163 848 B (36.2% of 452 112) | 1 259 242 B (68.6% of 1 835 008) | **flashed OTA 20:28 (with 12.5) and 20:54 (8.5)**; was 2026.8.2 |
 | 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (`0_DEV/esp32c5_dev.yaml`, ESP32-C5 N4) | ESP-IDF, board `esp32-c5-devkitc1-n4`, boot buffer 2 kB, + WiFi Channel sensor (hash 0x9d82dfbc) | n/a (ESPHome skips the RAM summary on C5: no DRAM region in esp_idf_size.json) | 1 217 536 B (66.4% of 1 835 008) | first flash over USB by Pawelo ~23:00; OTA 23:10 with the channel sensor |
+| 2026-12-15 | 2026.11.3 | esp32-45f Test32c5 flat | as above + LED GPIO23, BOOT button, debug sensors via includes (hash 0x2e0daa6c); GD + BOYA flash drivers linked | 147 884 B HP SRAM (46.1% of 320 928; IRAM `.text` 87 828, `.data` 15 184, `.bss` 44 776; from esp_idf_size.json) | 1 258 942 B (68.6%) | compile only (baseline) |
+| 2026-12-15 | 2026.11.3 | esp32-45f Test32c5 flat | + `flash_chip: generic` (inline package, hash 0x8a94dc2a); no vendor flash driver linked | 146 427 B HP SRAM (45.6%; IRAM `.text` 86 650, `.data` 14 905, `.bss` 44 776) | 1 257 379 B (68.5%) | vs baseline: IRAM −1 178 B, `.data` −279 B, HP SRAM −1 457 B, flash −1 563 B |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + `sensors/wifi_channel.yaml` (hash 0x2855c5d1) | as above | 163 968 B (36.3%) | 1 259 776 B (68.7%) | **flashed OTA 23:18**; RAM +120 B, flash +534 B |
 
 ## Runtime heap (flashed devices)
@@ -133,6 +135,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat, **recheck 22:56** | ~2.5 h (boot 20:27) | 31 312 B | 26 624 B | −0.7 kB / max block −1.2 kB vs ~30 s sample, still above 11.0 (31 720 B); no reset since flash; RSSI −69 |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat, **recheck 22:56** | ~2 h (boot 20:54) | 257 984 B | 237 568 B | flat; no reset since flash; RSSI −62 |
 | 2026-12-14 | 2026.11.3 | esp32-45f Test32c5 flat (ESP32-C5), first boot | ~10 min (23:0x, before OTA) | 150 472 B | 126 976 B | min free 128 916 B, fragmentation 11.6 %, CPU 240 MHz, loop 17 ms; SSID SENSORS, channel 11 (2.4 GHz), RSSI −73 dBm on the PCB antenna |
+| 2026-12-15 | 2026.11.3 | esp32-45f Test32c5 flat + `flash_chip: generic`, **flashed OTA** 18:29 | ~20–30 s after boot | 148 720 B | 126 976 B | min free 119 824 B, fragmentation 10.7–14.7 %; `Set flash_chip` warning gone, no [W]/[E] in the first 30 s; no heap reading of the baseline build on this config, so the runtime gain is not measured (static −1 457 B) |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + WiFi Channel, **flashed** 23:17 | ~20 s after boot | 34 768 B | 34 552 B | channel 11; RSSI −68; SHT30 reports |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + WiFi Channel, **flashed** 23:18 | ~50 s after boot | 257 836 B | 237 568 B | channel 11; RSSI −65; RH 40.08 → 40.12 (calibration unchanged) |
 

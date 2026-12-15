@@ -13,6 +13,7 @@
 # FLUX, 20261215, blue LED is active low: GPIO23 inverted: true (confirmed by Pawelo)
 # FLUX, 20261215, BOOT button moved from inline to sensors/binary_boot_button.yaml (same rendered config)
 # FLUX, 20261215, debug min_free/cpu_frequency moved from inline to sensors/debug_min_free_cpu.yaml (same rendered config)
+# FLUX, 20261215, flash_chip: generic (inline package): the boot log reported the generic flash driver, so the vendor drivers only cost IRAM
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -56,6 +57,13 @@ packages:
   wifi_band:
     wifi:
       band_mode: AUTO
+  #? flash_chip: link only the flash driver this chip uses; the boot log ("Set flash_chip: generic ...") named the generic one
+  #! a different flash vendor on another C5 board needs its own value (the warning names it)
+  flash_driver:
+    esp32:
+      framework:
+        advanced:
+          flash_chip: generic
 # <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO2", scl: "GPIO3"}} #? pick free pins from the pinout
 
 text_sensor:
