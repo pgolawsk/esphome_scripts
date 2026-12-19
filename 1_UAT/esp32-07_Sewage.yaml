@@ -11,6 +11,7 @@
 # FLUX, 20261215, renamed Septic to Sewage (Haba MULTI BIO is an aerated sewage treatment plant, not a septic tank): file, room, mqtt_room
 # FLUX, 20261215, added SHT30 inside the box (0x45) and RCWL-1670 water level in the tank (GPIO5/GPIO6, median of 6, level % with rough distances to calibrate)
 # FLUX, 20261219, stage 1 (everything in the outdoor box): RCWL-1670 and level % commented out until the sensor arrives (stage 2); SHT30 comments say where each one sits now
+# FLUX, 20261219, SHT30 one-point calibration vs GZAIR PT02 (24.7 C / 44.6 %, side by side, 14:37): 0x44 T +0.7 RH -10.5, 0x45 T +0.8 RH -25.6
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -81,9 +82,10 @@ sensor:
   - !include ../sensors/debug.yaml
 
   # Temperature and Humidity: SHT30 0x44 (ADDR to GND); stage 1 in the outdoor box, stage 2 moves it to the tank (heater off, review condensation after the first frosty weeks)
-  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
+  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44", temp_offset: 0.7, hum_offset: -10.5}}
+  #! offsets: one point only (indoors, 44.6 % RH, 2026-12-19); check against a second point (e.g. 75 % salt test or outdoor fog) before trusting high RH
   # Temperature and Humidity inside the box (bare SHT30 module, pin AD = ADDR to 3.3V for 0x45; pin AL = ALERT, left unconnected)
-  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "Box", bus_id: "bus_a", address: "0x45"}}
+  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "Box", bus_id: "bus_a", address: "0x45", temp_offset: 0.8, hum_offset: -25.6}}
 
   #! stage 2: uncomment when the RCWL-1670 is wired (sensor not delivered yet, stage 1 runs without it)
   # Water level in the tank (RCWL-1670 on 3.3V, HC-SR04 interface): one reading every 10 s, median of 6 published every minute

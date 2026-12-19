@@ -8,6 +8,7 @@
 # Pawelo, 20230121, add variables to configure sensor
 # Pawelo, 20240619, added commented "heater_enabled" option
 # Pawelo, 20240907, set device_class and icon for sensor values
+# FLUX, 20261219, optional temp_offset / hum_offset filters (default 0, like temp_hum_press_bme280.yaml) for per-sensor calibration
 
 platform: sht3xd
 temperature:
@@ -16,6 +17,8 @@ temperature:
   device_class: temperature
   icon: mdi:thermometer
   accuracy_decimals: 2
+  filters:
+    - offset: ${temp_offset | default(0)}
   state_topic: $devicename/temperature${ix}
   on_value:
     - mqtt.publish:
@@ -28,6 +31,8 @@ humidity:
   device_class: humidity
   icon: mdi:water-percent
   accuracy_decimals: 2
+  filters:
+    - offset: ${hum_offset | default(0)}
   state_topic: $devicename/humidity${ix}
   on_value:
     - mqtt.publish:
