@@ -56,3 +56,16 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - No separate blue user LED found on this board (Pawelo, by eye). Web sources disagree on the Plus revisions (blue LED sharing GPIO8 with the WS2812 data line vs none), so this holds for this board only. `[OURS 2026-12-15 · ESPHome 2026.11.3 · Pawelo]`
 - Boot log asked for `flash_chip: generic` (same as the C5); with it RAM −2 321 B, flash −2 313 B, warning gone. `[OURS 2026-12-15 · ESPHome 2026.11.3 · 1396809]`
 - Every boot on 2026-12-15 (3 USB flashes): the first Wi-Fi attempt to SENSORS fails ("Authentication Failed" once, "Connecting to network failed" on the others), the retry ~4 s later connects. Not investigated. `[OURS 2026-12-15 · ESPHome 2026.11.3 · device serial log]`
+
+### ESP32-C3 — esp32-36 (`2_PROD/esp32-36_Garage_Gate.yaml`, garage)
+
+- Same Toyota trip: −72.5 dBm before, −79.9 without the car, −75.0 after it came back. Not explained (the car may reflect the signal); all levels are fine for this device. `[OURS 2026-12-21 · ESPHome 2026.11.3 · Prometheus]`
+
+## ESP32
+
+### ESP32 — esp32-35 (`2_PROD/esp32-35_Pump_Garage.yaml`, built-in antenna, in the garage, AP puli)
+
+- Normal level at this spot is −82…−84 dBm even with no car in the garage: it works, but with no margin. `[OURS 2026-12-21 · ESPHome 2026.5.3 · Prometheus]`
+- The **Skoda** in the garage costs about 5 dB: hourly average −85…−90 dBm from 2026-12-17 ~10:00 to 12-18 ~17:00, with about 2200 MQTT reconnects on 12-17/18; −84 dBm from ~18:00 on 12-18, once it had left, and no reconnect loop after 19:40. `[OURS 2026-12-18 · ESPHome 2026.5.3 · Prometheus + Loki, car from Pawelo]`
+- The **Toyota** makes no measurable difference: −84.2 dBm before it left, −83.8 without it, −83.5 after it came back (one trip of ~18 min, times taken from the garage light). `[OURS 2026-12-21 · ESPHome 2026.5.3 · Prometheus, car from Pawelo]`
+- AP cf-ew72 does not hold this board: it joined twice during the Skoda outage and dropped after 7 min and after 50 s. `[OURS 2026-12-18 · ESPHome 2026.5.3 · AP syslog]`
