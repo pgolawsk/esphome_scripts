@@ -12,6 +12,7 @@
 # FLUX, 20261215, added SHT30 inside the box (0x45) and RCWL-1670 water level in the tank (GPIO5/GPIO6, median of 6, level % with rough distances to calibrate)
 # FLUX, 20261219, stage 1 (everything in the outdoor box): RCWL-1670 and level % commented out until the sensor arrives (stage 2); SHT30 comments say where each one sits now
 # FLUX, 20261219, SHT30 one-point calibration vs GZAIR PT02 (24.7 C / 44.6 %, side by side, 14:37): 0x44 T +0.7 RH -10.5, 0x45 T +0.8 RH -25.6
+# FLUX, 20261221, mounted at the final place; Haba Blower Minutes is now the full 32-bit counter (set_haba_rs485.yaml)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -19,7 +20,7 @@
 
 substitutions:
   devices: "Haba sewage treatment plant status via RS485 (receive-only), Temperature and Humidity via two SHT30 (box now, tank probe in stage 2)"
-  version: "20261219"
+  version: "20261221"
   fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect
 
   # required by ../includes/board_esp32_variant.yaml script

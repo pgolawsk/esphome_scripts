@@ -58,7 +58,7 @@ The manual lists the symbols only (no units/defaults).
 - Vacation blower cycle seen: 5 min on / 15 min off [S].
 
 ## 7. Haba rig: what the sniffer sees (not from the manual)
-FC16 block 2000–2009 every ~61.5 s from slave 06: `2000`=13103 (const), `2001` state bits, `2002`=28 (const), `2003` blower-on minutes (+1/min in `n`), `2005` pump minutes (+20 per `o`).
+FC16 block 2000–2009 every ~61.5 s from slave 06: `2000`=13103 (const), `2001` state bits, `2002`-`2003` 32-bit blower-on minutes, high word first (+1/min in `n`; `2003` wrapped and `2002` went 28 to 29 between 2026-11-29 and 2026-12-21), `2005` pump minutes (+20 per `o`).
 | 2001 bits | Meaning |
 |---|---|
 | 7–6 | phase: 01 `n`, 10 `d`, 11 `S`, 00 `o` [S] |
