@@ -69,3 +69,10 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - The **Skoda** in the garage costs about 5 dB: hourly average −85…−90 dBm from 2026-12-17 ~10:00 to 12-18 ~17:00, with about 2200 MQTT reconnects on 12-17/18; −84 dBm from ~18:00 on 12-18, once it had left, and no reconnect loop after 19:40. `[OURS 2026-12-18 · ESPHome 2026.5.3 · Prometheus + Loki, car from Pawelo]`
 - The **Toyota** makes no measurable difference: −84.2 dBm before it left, −83.8 without it, −83.5 after it came back (one trip of ~18 min, times taken from the garage light). `[OURS 2026-12-21 · ESPHome 2026.5.3 · Prometheus, car from Pawelo]`
 - AP cf-ew72 does not hold this board: it joined twice during the Skoda outage and dropped after 7 min and after 50 s. `[OURS 2026-12-18 · ESPHome 2026.5.3 · AP syslog]`
+
+### ESP32-WROOM-32 (rev 1.1, bare module on a solder board) — esp32-39 (`2_PROD/esp32-39_Attic.yaml`, external antenna, taken down 2026-12-21)
+
+- 3V3 at the board read 0 V while the converter gave 3.32 V; after the wires were moved the board got 3.2 V, and touching the wires caused two "power-on event" resets. A bad contact on 3V3, GND or EN is likely, not proven. `[OURS 2026-12-21 · ESPHome 2026.8.2 → 2026.11.3 · Pawelo + device log]`
+- When it was not booting, 3V3 cycled about once a second (3.06–3.16 V) even with all sensors removed; with EN disconnected it was a steady 3.29 V. The swing is the ESP32 trying to start. `[OURS 2026-12-21 · ESPHome 2026.8.2 · Pawelo, multimeter]`
+- Safe mode joins Wi-Fi with only the OTA port (3232) open, 80 and 6053 closed: a board that pings but refuses HTTP may be in safe mode, and it takes a new image over OTA. `[OURS 2026-12-21 · ESPHome 2026.8.2 · FLUX, port check]`
+- RSSI −42…−44 dBm on TAP200, −61…−63 dBm on puli, same spot. `[OURS 2026-12-21 · ESPHome 2026.11.3 · /metrics]`

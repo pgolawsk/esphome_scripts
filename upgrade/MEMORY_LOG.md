@@ -47,6 +47,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-13 | 2026.11.3 | esp12f-25 AquariumWindow + `text_wifi_info` (SSID/BSSID visible) + `debug_fragmentation`, **flashed (PROD)** 11:43 | — | 38 908 B (47.5%) | 552 352 B (52.9%) | +864 B RAM, +3 224 B flash vs the 10:32 build; `/metrics` 3 942 B / 30 series, complete (was 3 224 B / 24); fragmentation 3.0% ~1 min after boot |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat (`0_DEV/esp12f_TH_S.yaml`) | boot buffer 2 kB (shared includes), config unchanged (hash 0x92976d33) | 39 220 B (47.9% of 81 920) | 559 636 B (53.6% of 1 044 464) | **flashed OTA 20:27**; was 2026.11.0 |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + `sensors/wifi_channel.yaml` (hash 0xcd2c48a4) | as above | 39 332 B (48.0%) | 560 124 B (53.6%) | **flashed OTA 23:17**; RAM +112 B, flash +488 B for the channel sensor |
+| 2026-12-21 | 2026.11.3 | esp32-39 Attic | temporary build, not in the repo: `output_power: 10dB`, `fast_connect: false`; boot buffer 2 kB | 54 432 B (30.1%) | 1 069 935 B (58.3%) | Flashed over OTA from safe mode. Runtime right after boot, sensors disconnected: heap free 228 512 B, max block 110 592 B |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
