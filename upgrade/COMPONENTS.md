@@ -136,7 +136,7 @@ Flash using the alias, e.g. `esp10`, `esp11`, etc.
 | LD2410B/C | UART | 24 GHz radar, presence detection |
 | LD2420 | UART | 24 GHz radar, multi-zone |
 | APDS9960 | I2C | Gesture + proximity + color |
-| HC-SR04 / RCWL-1670 | GPIO | Ultrasonic distance (`ultrasonic`; in use on esp32-07 Sewage water level, median filter) |
+| HC-SR04 / RCWL-1670 | GPIO | Ultrasonic distance (`ultrasonic`; planned for the esp32-07 Sewage water level in stage 2, commented out until the RCWL-1670 arrives; median filter) |
 | VL53L0X | I2C | Laser distance (ToF) |
 
 #### Power / Energy

@@ -14,6 +14,7 @@
 # FLUX, 20261215, BOOT button moved from inline to sensors/binary_boot_button.yaml (same rendered config)
 # FLUX, 20261215, debug min_free/cpu_frequency moved from inline to sensors/debug_min_free_cpu.yaml (same rendered config)
 # FLUX, 20261215, flash_chip: generic (inline package): the boot log reported the generic flash driver, so the vendor drivers only cost IRAM
+# FLUX, 20261221, version set to 20261215, the date of the last functional change (blue LED polarity); it was missed then
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -21,7 +22,7 @@
 
 substitutions:
   devices: "DEV Kit"
-  version: "20261214"
+  version: "20261215"
 
   # required by ../includes/board_esp32_variant.yaml script
   framework_type: esp-idf  # C5 is supported on ESP-IDF only

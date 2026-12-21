@@ -443,15 +443,15 @@ Components:
 - UAT since: Dec 2026 (flashed 2026-12-15, mounted at the final place 2026-12-21; MQTT `test/sewage` until PROD, then `outside/sewage`)
 - Script `file://./1_UAT/esp32-07_Sewage.yaml`
 
-ESP32c3 (super mini plus) board at the sewage treatment plant: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer), measures tank air and box Temperature and Humidity and the tank water level. Powered from 5V USB-C power supply.
+ESP32c3 (super mini plus) board at the sewage treatment plant: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer), measures Temperature and Humidity inside the box. Stage 2 (when the RCWL-1670 arrives): one SHTx30 moves to the tank and the tank water level is added. Powered from 5V USB-C power supply.
 
 Components:
 
 - 1x ESP32-C3 super mini plus (RGB LED on GPIO8)
 - 1x ESP32C3 pin board
-- 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe in the tank (I2C GPIO21/GPIO20, 0x44)
+- 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe (I2C GPIO21/GPIO20, 0x44) - in the box now, in the tank in stage 2
 - 1x `S` - SHTx30 - Temperature and Humidity inside the box (I2C, 0x45, ADDR to 3.3V)
-- 1x RCWL-1670 - Distance (acoustic, waterproof transducers) - tank water level (trigger GPIO5, echo GPIO6, 3.3V)
+- 1x RCWL-1670 - Distance (acoustic, waterproof transducers) - tank water level (trigger GPIO5, echo GPIO6, 3.3V) - stage 2, not delivered yet
 - 1x RS485 to TTL - HW-519 (not isolated; TXD to GPIO3, RXD tied to 3.3V - receive-only)
 - 1x RS485 cable to the Haba controller A/B terminal: plain 2-core speaker cable, 2x 0.5 mm² (not twisted, not shielded)
 - 1x white waterproof IP65 box
