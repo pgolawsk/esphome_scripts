@@ -42,6 +42,7 @@
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20261121, Flashed on ESPHome 2026.11.0: set esphome_min_version 2026.11.0 (shared logger/mqtt includes now use the boot log buffer, 2026.11.0+); version bumped
 # FLUX, 20261213, fast_connect off (attic AP roaming: the saved BSSID kept the device on a weaker AP after restarts); version bumped
+# Pawelo, 20261222, added WOL button for computer1 (name and mac in secrets.yaml)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -127,3 +128,7 @@ button:
   # Scan Wifi button (require wifi_info text sensor to be present to display results)
   # WARN: Performing the scan will disconnect device from current WiFi
   # - !include {file: ../buttons/scan_wifi_button.yaml}
+
+  # Wake-on-LAN buttons
+  # WARN: it works only in the same network, but forward of broadcasts can be configured on router (use udp=broadcast-relay or socat)
+  - !include {file: ../buttons/wake-on-lan_button.yaml, vars: {wol_name: !secret computer1_wol_name, wol_mac: !secret computer1_wol_mac}}
