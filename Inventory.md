@@ -451,7 +451,7 @@ Components:
 - 1x ESP32C3 pin board
 - 1x 1m `S` - SHTx30 - Temperature and Humidity as waterproof probe (I2C GPIO21/GPIO20, 0x44) - in the box now, in the tank in stage 2
 - 1x `S` - SHTx30 - Temperature and Humidity inside the box (I2C, 0x45, ADDR to 3.3V)
-- 1x RCWL-1670 - Distance (acoustic, waterproof transducers) - tank water level (trigger GPIO5, echo GPIO6, 3.3V) - stage 2, not delivered yet
+- 1x RCWL-1670 - Distance (acoustic, waterproof transducers) - tank water level (trigger GPIO5, echo GPIO6, 3.3V) - stage 2 (planned for spring 2027), not delivered yet
 - 1x RS485 to TTL - HW-519 (not isolated; TXD to GPIO3, RXD tied to 3.3V - receive-only)
 - 1x RS485 cable to the Haba controller A/B terminal: plain 2-core speaker cable, 2x 0.5 mm² (not twisted, not shielded)
 - 1x white waterproof IP65 box

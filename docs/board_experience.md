@@ -56,6 +56,10 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - No separate blue user LED found on this board (Pawelo, by eye). Web sources disagree on the Plus revisions (blue LED sharing GPIO8 with the WS2812 data line vs none), so this holds for this board only. `[OURS 2026-12-15 · ESPHome 2026.11.3 · Pawelo]`
 - Boot log asked for `flash_chip: generic` (same as the C5); with it RAM −2 321 B, flash −2 313 B, warning gone. `[OURS 2026-12-15 · ESPHome 2026.11.3 · 1396809]`
 - Every boot on 2026-12-15 (3 USB flashes): the first Wi-Fi attempt to SENSORS fails ("Authentication Failed" once, "Connecting to network failed" on the others), the retry ~4 s later connects. Not investigated. `[OURS 2026-12-15 · ESPHome 2026.11.3 · device serial log]`
+- At the final place: 20.5 h after the OTA without a reboot or a missed scrape, −56…−61 dBm on channel 6, free heap flat at about 165 kB. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus + Loki]`
+- Haba status frames come about every 6.15 s (9.76/min) with 0 CRC errors over a non-twisted 2-core cable; ~61 s is only how often their content changes. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus]`
+- Both SHT30 sit in the plant's automation cabinet (insulated, acoustic foam, looks sealed). Medians over 20 h: garden 6.6 °C / 96 %, cabinet (0x44) 12.9 °C / 56 %, ESP enclosure (0x45) 15.2 °C / 47 %; the cabinet warms ~2.5 °C in each blower-off block. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus, placement from Pawelo]`
+- Dew point inside (~3.5 °C) was below the garden's (~6.7 °C): either the foam buffers moisture or the one-point RH offsets are off; not proven. Pawelo decided not to check further: read RH here as a trend, not an exact value. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus, Pawelo]`
 
 ### ESP32-C3 — esp32-36 (`2_PROD/esp32-36_Garage_Gate.yaml`, garage)
 
