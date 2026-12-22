@@ -27,7 +27,7 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 | Item | Version |
 |------|---------|
 | Installed in `.venv` | **2026.11.3** (latest as of 2026-12-13) |
-| Last used to flash | **2026.11.3** (2026-12-13): esp12f-10/11/15/21/25; 2026.11.0: rigs esp12f-29 (now esp12f-26f), esp32-30; 2026.10.2: esp32-14, esp32-36; 2026.8.2: esp32-05, esp32-06; esp32-39: unknown (offline); esp32-35 Pump: pinned 2026.5.3 |
+| Last used to flash | **2026.11.3** (2026-12-13): esp12f-10/11/15/21/25; esp32-07 (2026-12-22); 2026.11.0: rigs esp12f-29 (now esp12f-26f), esp32-30; 2026.10.2: esp32-14, esp32-36; 2026.8.2: esp32-05, esp32-06; esp32-39: unknown (offline); esp32-35 Pump: pinned 2026.5.3 |
 | Min version pins in configs | 2025.6.3 – 2025.8.0 |
 
 Version pins are defined via `esphome_min_version` substitution variable in select configs:
@@ -74,6 +74,7 @@ Flash using the alias, e.g. `esp10`, `esp11`, etc.
 | `esp25` | `esp12f-25_AquariumWindow.yaml` | ESP8266 | esp12e | Aquarium | Env + color |
 | `esp05` | `esp32-05_Shades_WinterGardenUpp.yaml` | ESP32 | esp32dev | Winter garden | Shades + env + ePaper |
 | `esp06` | `esp32-06_Garden_Gateway.yaml` | ESP32 | esp32dev | Garden | Gateway + env + relays |
+| `esp07` | `esp32-07_Sewage.yaml` | ESP32-C3 | c3 supermini plus | Sewage | Haba RS485 status (receive-only) + env |
 | `esp14` | `esp32-14_Salon.yaml` | ESP32-S3 | esp32-s3-devkitc-1 | Salon | Hub + IR + mic + speaker |
 | `esp35` | `esp32-35_Pump_Garage.yaml` | ESP32 | esp32dev (D1) | Garage | Water pump + ePaper |
 | `esp36` | `esp32-36_Garage_Gate.yaml` | ESP32-C3 | c3 supermini | Garage | Gate control |
@@ -103,7 +104,7 @@ Flash using the alias, e.g. `esp10`, `esp11`, etc.
 | Component | Usage in repo |
 |-----------|---------------|
 | `i2c` | Primary bus for most sensors (BH1750, BME680, SHT, etc.) |
-| `uart` | UART-based sensors (LD2410, LD2420, YF-B10); RS485 via HW-519 module (receive-only Haba decoder `sensors/set_haba_rs485.yaml` on esp32-07 Sewage UAT and the esp32-32 sniffer) |
+| `uart` | UART-based sensors (LD2410, LD2420, YF-B10); RS485 via HW-519 module (receive-only Haba decoder `sensors/set_haba_rs485.yaml` on esp32-07 Sewage and the esp32-32 sniffer) |
 | `modbus`, `modbus_controller` | Read-only FC04 polling of a GZAIR PT02 (`sensors/set_pt02_modbus.yaml`); package kept but not enabled on any device (commented out in `0_DEV/esp32c3plus_dev.yaml`) |
 | `one_wire` | DS18B20 temperature sensors |
 | `spi` | ePaper displays (Waveshare) |

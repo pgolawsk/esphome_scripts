@@ -2,9 +2,11 @@
 # Pawelo, 20251225, created for directory-scoped aliases for ESPHome projects
 # Pawelo, 20260209, added dev aliases for testing with dev yaml files and prod aliases for production yaml files, both with the same device name and parameters, but different yaml files (0_DEV vs 2_PROD)
 # FLUX, 20260511, slimmed aliases — substitution defaults now live in device YAMLs (BACKLOG item 25). Override per-flash with `-s key value` only if you want a non-default value.
+# FLUX, 20261222, added esp07 / esp07dev (esp32-07 Sewage promoted to PROD)
 
 alias esp05='esphome run 2_PROD/esp32-05_Shades_WinterGardenUpp.yaml --device esp32-05.lan'
 alias esp06='esphome run 2_PROD/esp32-06_Garden_Gateway.yaml --device esp32-06.lan'
+alias esp07='esphome run 2_PROD/esp32-07_Sewage.yaml --device esp32-07.lan'
 alias esp10='esphome run 2_PROD/esp12f-10_Office.yaml --device esp12f-10.lan'
 alias esp11='esphome run 2_PROD/esp12f-11_Entrance_Entry.yaml --device esp12f-11.lan'
 alias esp14='esphome run 2_PROD/esp32-14_Salon.yaml --device esp32-14.lan'
@@ -18,6 +20,7 @@ alias esp39='esphome run 2_PROD/esp32-39_Attic.yaml --device esp32-39.lan'
 # DEV aliases — only esp05dev and esp35dev point at existing files; other dev YAMLs do not exist (broken aliases retained for parity, will fail with "file not found" until DEV YAMLs are created).
 alias esp05dev='esphome run 0_DEV/esp32-05_Shades_WinterGardenUpp.yaml --device esp32-05.lan'
 alias esp06dev='esphome run 0_DEV/esp32-06_Garden_Gateway.yaml --device esp32-06.lan'
+alias esp07dev='esphome run 0_DEV/esp32-07_Sewage.yaml --device esp32-07.lan'
 alias esp10dev='esphome run 0_DEV/esp12f-10_Office.yaml --device esp12f-10.lan'
 alias esp11dev='esphome run 0_DEV/esp12f-11_Entrance_Entry.yaml --device esp12f-11.lan'
 alias esp14dev='esphome run 0_DEV/esp32-14_Salon.yaml --device esp32-14.lan'

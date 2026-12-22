@@ -38,6 +38,7 @@ Devices are flashed using shell aliases defined in `.dir_aliases` (loaded automa
 |-------|--------|----------|-------------|
 | `esp05` | esp32-05 | Shades / WinterGardenUpp | `2_PROD/esp32-05_Shades_WinterGardenUpp.yaml` |
 | `esp06` | esp32-06 | Garden / Gateway | `2_PROD/esp32-06_Garden_Gateway.yaml` |
+| `esp07` | esp32-07 | Sewage | `2_PROD/esp32-07_Sewage.yaml` |
 | `esp10` | esp12f-10 | Office | `2_PROD/esp12f-10_Office.yaml` |
 | `esp11` | esp12f-11 | Entrance / Entry | `2_PROD/esp12f-11_Entrance_Entry.yaml` |
 | `esp14` | esp32-14 | Salon | `2_PROD/esp32-14_Salon.yaml` |

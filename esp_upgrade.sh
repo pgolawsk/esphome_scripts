@@ -32,6 +32,7 @@
 # FLUX, 20261215, added esp32-07 (Septic, final Haba well node, ESP32-C3) UAT compile line (commented, like esp32-06) on 1_UAT/esp32-07_Septic.yaml
 # FLUX, 20261215, esp32-07 renamed Septic to Sewage (1_UAT/esp32-07_Sewage.yaml); compile line updated
 # FLUX, 20261219, esp32-07 compile-line comment: stage 1 (both SHT30 in the box, RCWL-1670 later)
+# FLUX, 20261222, esp32-07 Sewage promoted to PROD: run line on 2_PROD/esp32-07_Sewage.yaml, UAT compile line removed
 
 #*###########################
 #* Check Python VENV
@@ -112,6 +113,7 @@ pip install --upgrade "ltchiptool>=3.0.1,<4.0"
 #? substitution defaults live in each device YAML — slim invocation suffices
 esphome run 2_PROD/esp32-05_Shades_WinterGardenUpp.yaml
 esphome run 2_PROD/esp32-06_Garden_Gateway.yaml
+esphome run 2_PROD/esp32-07_Sewage.yaml
 esphome run 2_PROD/esp12f-10_Office.yaml
 esphome run 2_PROD/esp12f-11_Entrance_Entry.yaml
 esphome run 2_PROD/esp32-14_Salon.yaml
@@ -124,7 +126,6 @@ esphome run 2_PROD/esp32-39_Attic.yaml
 
 #* Future devices via OTA (with "compile" instead of "run")
 # esphome compile 1_UAT/esp32-06_Garden_Gateway.yaml
-# esphome compile 1_UAT/esp32-07_Sewage.yaml  # Haba RS485 receive-only + 2x SHT30 (stage 1: both in the box; stage 2: tank probe + RCWL-1670 level), ESP32-C3; first flash over USB
 
 #* New exploring devices
 esphome -s devicename esp12f-29 -s updates 30s -s room Test -s mqtt_location measures -s mqtt_room test run 0_DEV/esp12f_dev.yaml

@@ -440,8 +440,8 @@ Components:
 
 #### Sewage
 
-- UAT since: Dec 2026 (flashed 2026-12-15, mounted at the final place 2026-12-21; MQTT `test/sewage` until PROD, then `outside/sewage`)
-- Script `file://./1_UAT/esp32-07_Sewage.yaml`
+- PRODUCTION since: Dec 2026 (first flash 2026-12-15, mounted at the final place 2026-12-21, promoted from UAT 2026-12-22)
+- Script `file://./2_PROD/esp32-07_Sewage.yaml`
 
 ESP32c3 (super mini plus) board at the sewage treatment plant: reads the Haba MULTI BIO controller status over RS485 (receive-only, `sensors/set_haba_rs485.yaml`, decoder from the esp32-32 sniffer), measures Temperature and Humidity inside the box. Stage 2 (when the RCWL-1670 arrives): one SHTx30 moves to the tank and the tank water level is added. Powered from 5V USB-C power supply.
 

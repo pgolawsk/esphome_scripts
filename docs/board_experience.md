@@ -50,7 +50,7 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 
 ## ESP32-C3
 
-### ESP32-C3 super mini plus — esp32-07 (`1_UAT/esp32-07_Sewage.yaml`, UAT, mounted 2026-12-21)
+### ESP32-C3 super mini plus — esp32-07 (`2_PROD/esp32-07_Sewage.yaml`, sewage plant, mounted 2026-12-21)
 
 - WS2812 RGB LED on GPIO8 (`esp32_rmt_led_strip`, `rmt_symbols: 48`) works and is controllable from the web UI. `[OURS 2026-12-15 · ESPHome 2026.11.3 · 5434955, Pawelo]`
 - No separate blue user LED found on this board (Pawelo, by eye). Web sources disagree on the Plus revisions (blue LED sharing GPIO8 with the WS2812 data line vs none), so this holds for this board only. `[OURS 2026-12-15 · ESPHome 2026.11.3 · Pawelo]`
