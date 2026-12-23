@@ -50,7 +50,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-21 | 2026.11.3 | esp32-39 Attic | temporary build, not in the repo: `output_power: 10dB`, `fast_connect: false`; boot buffer 2 kB | 54 432 B (30.1%) | 1 069 935 B (58.3%) | Flashed over OTA from safe mode. Runtime right after boot, sensors disconnected: heap free 228 512 B, max block 110 592 B |
 | 2026-12-23 | **2026.12.2** | esp12f-10 Office | config as in the repo | 37 856 B (46.2%) | 547 680 B (52.4%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-11 Entrance_Entry | config as in the repo | 37 988 B (46.4%) | 543 084 B (52.0%) | compile only, **not flashed** |
-| 2026-12-23 | **2026.12.2** | esp12f-15 Upstairs | config as in the repo | 38 124 B (46.5%) | 508 260 B (48.7%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp12f-15 Upstairs | config as in the repo | 38 124 B (46.5%) | 508 244 B (48.7%) | **flashed OTA (PROD)** 19:24 |
 | 2026-12-23 | **2026.12.2** | esp12f-21 Underfloor | config as in the repo | 37 484 B (45.8%) | 540 732 B (51.8%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow | config as in the repo | 38 388 B (46.9%) | 542 700 B (52.0%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | `0_DEV/esp12f_dev.yaml` | config as in the repo | 40 820 B (49.8%) | 575 144 B (55.1%) | compile only, **not flashed** |
@@ -179,6 +179,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-15 | 2026.11.3 | esp32-45f Test32c5 flat + `flash_chip: generic`, **flashed OTA** 18:29 | ~20–30 s after boot | 148 720 B | 126 976 B | min free 119 824 B, fragmentation 10.7–14.7 %; `Set flash_chip` warning gone, no [W]/[E] in the first 30 s; no heap reading of the baseline build on this config, so the runtime gain is not measured (static −1 457 B) |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + WiFi Channel, **flashed** 23:17 | ~20 s after boot | 34 768 B | 34 552 B | channel 11; RSSI −68; SHT30 reports |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + WiFi Channel, **flashed** 23:18 | ~50 s after boot | 257 836 B | 237 568 B | channel 11; RSSI −65; RH 40.08 → 40.12 (calibration unchanged) |
+| 2026-12-23 | 2026.11.3 | esp12f-15 Upstairs (before flash) | ~1 d | 33 096 B | 23 736 B | `/metrics` 2 919 B / 22 series; RSSI −68 |
+| 2026-12-23 | **2026.12.2** | esp12f-15 Upstairs, **flashed OTA (PROD)** 19:24 (hash 0x0e581b49) | ~1 min after boot | 33 832 B | 27 016 B | early sample; `/metrics` 2 919 B, same 22 series; MQTT up 13 s after boot; RSSI −69. The first OTA at 19:13 had no MQTT: outdated `secrets.yaml` on the build Mac |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

@@ -2,9 +2,9 @@
 
 Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
 
-> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **No device flashed yet.**
+> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **Flashed so far: esp12f-15 (2026-12-23).**
 > **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
-> **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware.
+> **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware at the time of the analysis.
 
 ---
 
@@ -43,14 +43,14 @@ Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch release
 ## Checks done on 2026-12-23
 
 - `esphome config`: 37 of 38 device files pass. The Pump does not: `esphome-overrides/` is not populated on pMacM1e, and the device stays on 2026.5.3 anyway.
-- `esphome compile`: 2026.12.2, all 11 PROD configs except the Pump pass, before and after the move to `includes/set_diagnostics*.yaml`; so do `0_DEV/esp12f_dev.yaml` and `0_DEV/esp32_dev.yaml`. Sizes are in `MEMORY_LOG.md`. Nothing has been flashed or tested on hardware.
+- `esphome compile`: 2026.12.2, all 11 PROD configs except the Pump pass, before and after the move to `includes/set_diagnostics*.yaml`; so do `0_DEV/esp12f_dev.yaml` and `0_DEV/esp32_dev.yaml`. Sizes are in `MEMORY_LOG.md`. On hardware so far: esp12f-15 only (2026-12-23).
 - `esphome-overrides/refresh.sh` **not run**: only the pinned Pump and `tests/test_nvm_fram_i2c.yaml` use the override, and the script expects Python 3.14 while this `.venv` has 3.13.
 
 ## Devices to Reflash
 
 Rigs first, simple before complex. Every flash needs Pawelo's OK.
 
-**ESP8266 pace (Pawelo, 2026-12-23): one device at a time, then at least one day of watching `/metrics` in Prometheus before the next.** Office (-10) goes last: it has the most sensors and controls the light. The upgrade itself keeps the entities unchanged (essentials set; -15 already runs the full one), except the new Wake-on-LAN button on -15. The full diagnostics set is a separate, later step per device, again with a day of watching. Before each flash note the baseline; afterwards compare over the day:
+**ESP8266 pace (Pawelo, 2026-12-23): one device at a time, then at least one day of watching `/metrics` in Prometheus before the next.** Office (-10) goes last: it has the most sensors and controls the light. The upgrade itself keeps the entities unchanged (essentials set; -15 already runs the full one). The full diagnostics set is a separate, later step per device, again with a day of watching. Before each flash check that `secrets.yaml` on the build Mac is current (`mqtt_ip` is `mqtt`): it is not in git, and an old one still compiles, but the device loses MQTT. Note the baseline; afterwards compare over the day:
 
 - `up{instance=~"<device>.*"}`: no new failed scrapes
 - `scrape_samples_scraped{instance=~"<device>.*"}`: constant; a lower number means the response was cut off
@@ -60,7 +60,7 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 |----------|--------|----------|--------------------------|
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
-| 1 | esp12f-15 Upstairs | ESP8266 | Simplest; also brings the new Wake-on-LAN button |
+| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30 before the next device |
 | 2 | esp12f-21, esp12f-11, esp12f-25 | ESP8266 | One at a time in this order, at least a day apart; -25 has the smallest memory margin. DS18B20 on -21, doorbell on -11 |
 | 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266: heap, complete `/metrics`, light control |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
