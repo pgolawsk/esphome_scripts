@@ -1,7 +1,8 @@
 ---
 #* Activates PSRAM on ESP32 boards with do have it (ESO32xxNxR? - those with "R?"")
 # Pawelo, 20241222, created based on https://esphome.io/components/psram.html
+# FLUX, 20261223, Corrected the mode comment: the choice depends on the chip/module, not only on PSRAM size
 
 psram:
-  mode: ${mode} # "quad' for 2MB, "octal" for 4-8MB PSRAM
+  mode: ${mode}  # classic ESP32 and S2: "quad" only; S3: "quad" for R2 modules, "octal" for R8
   speed: 80MHz

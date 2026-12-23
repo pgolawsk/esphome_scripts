@@ -2,11 +2,12 @@
 #* LIGHT Relay output
 # Pawelo, 20230128, created from examples
 # Pawelo, 20250413, added mdi_icon variable
+# FLUX, 20261223, Added Jinja default icon (lightbulb); esp12f_THI2lbd_SBar passes no mdi_icon and failed validation
 
 platform: binary
 name: "$room Light ${ix}"
 id: light_${ix}
-icon: "mdi:${mdi_icon}"
+icon: "mdi:${mdi_icon | default('lightbulb')}"
 output: relay_${ix}
 state_topic: $devicename/light${ix}
 # on_turn_on:

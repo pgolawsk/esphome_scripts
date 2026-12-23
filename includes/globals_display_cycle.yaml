@@ -4,17 +4,18 @@
 # Pawelo, 20260202, changed initial value for display cycle page to 60 (to match 5min interval)
 # Pawelo, 20260307, fixed initial value for display cycle page to 5 (to match 5min interval)
 # Pawelo, 20260307, added restore variable
+# FLUX, 20261223, Added Jinja `|default(false)` to `restore`, so files that include this without vars validate (BACKLOG #90)
 
 globals:
   - id: global_display_cycle_page
     type: int
-    restore_value: ${restore}
+    restore_value: ${restore | default(false)}
     initial_value: "5"
   - id: global_display_current_cycle
     type: int
-    restore_value: ${restore}
+    restore_value: ${restore | default(false)}
     initial_value: "0"
   - id: global_display_enabled
     type: int
-    restore_value: ${restore}
+    restore_value: ${restore | default(false)}
     initial_value: "1"

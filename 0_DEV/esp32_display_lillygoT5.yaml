@@ -27,6 +27,7 @@
 # FLUX, 20260512, Removed project_name/framework_version substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260513, Removed minimum_chip_revision substitution; default "1.0" now provided by board_esp32.yaml Jinja (BACKLOG #29)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261223, psram mode octal -> quad: ESPHome accepts only quad on the classic ESP32
 
 # TODO: good example to deep_sleep: https://gist.github.com/Plawasan/8e27956db016eb5158311b94d096509b
 #                                  https://gist.github.com/Plawasan/4ae826b05aaa7812f3a191714ca47a50
@@ -39,7 +40,7 @@
 substitutions:
 #  devices: "Temperature and Humidity via SHTx30 and Illuminance via BH1750"
   devices: "T5 Display and MQTT sensors"
-  version: "20250221"
+  version: "20261223"
 
   # required by ../includes/board_esp32.yaml script
   framework_type: arduino  # "arduino" or "esp-idf"
@@ -79,8 +80,7 @@ substitutions:
 # Include basics of a board
 # <<: !include {file: ../includes/board_esp32.yaml, vars: {board_variant: "${board_variant}", board: "${board}", flash_size: "${flash_size}", flash_write_interval: "${flash_write_interval}"}}
 <<: !include {file: ../includes/board_esp32.yaml, vars: {}}
-# <<: !include {file: ../includes/psram.yaml, vars: {mode: "quad"}} # "quad' for 2MB, "octal" for 4-8MB PSRAM
-<<: !include {file: ../includes/psram.yaml, vars: {mode: "octal"}}  # "quad' for 2MB, "octal" for 4-8MB PSRAM
+<<: !include {file: ../includes/psram.yaml, vars: {mode: "quad"}}  # classic ESP32 supports quad only
 <<: !include ../includes/qr_guestwifi.yaml
 <<: !include ../includes/globals_display_cycle.yaml #! do not enable for board_esp32__water_pump.yaml
 
