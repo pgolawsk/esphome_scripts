@@ -2,7 +2,7 @@
 
 Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
 
-> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **Flashed so far: esp12f-15 (2026-12-23).**
+> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **Flashed so far: esp12f-15, -21, -25 (2026-12-23).**
 > **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
 > **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware at the time of the analysis.
 
@@ -35,6 +35,15 @@ Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch release
 - `ota` prints a warning that `password` wastes flash and RAM and recommends `encryption` (already on 2026.11.3).
 - Merge-key warnings (`Key '...' was dropped while processing a '<<' merge`) come from our override-by-order pattern: 56 across all configs, same count as on 2026.11.3. Harmless.
 
+## Wi-Fi security, key rotation, waveshare_epaper (checked in the 2026.12.2 source, 2026-12-23)
+
+- **WPA3 compatible mode is off since 2026.12.1** (#24421). ESP-IDF 6 turned it on in 2026.12.0, and such a build cannot join an OpenWrt AP that sends only an RSNE Override 2 element. Off restores the 2026.11 behaviour: WPA2, WPA3 and mixed networks work as before. Our generated `sdkconfig` has it off (checked on esp32-06, -07, -36). `min_auth_mode: WPA2` is the lowest accepted mode, so WPA3 stays allowed; no config change. **Do not flash an ESP32 with 2026.12.0.** ESP8266 is not affected (no WPA3). Not tested on hardware.
+- **`esphome rotate-key` does not fit our setup.** It rotates the key of an `ota: encryption:` block; ours has `password:` only, and the command refuses a config without that block. The key planned for rotation is `api_key` (`api: encryption:`). ESPHome uses one key per device for both, so it is the same kind of key, but the command also refuses a secret shared with other configs, and all our devices share `api_key`. The rotation is therefore by hand: change the secret, flash each device, enter the new key in Home Assistant for each.
+  - OTA still works across the change: the upload tries the new `api_key`, the device rejects it, and ESPHome retries in plaintext with `ota_password`. This fallback is removed in **2027.3.0**, so rotate before that, or add `ota: encryption:` with `old_key:` first. Read in the source, not tested.
+  - Order: a device flashed before the rotation needs a second flash. Rotate before flashing the remaining devices, or do it as a separate pass after the rollout. Pawelo decides.
+- **`waveshare_epaper` is removed in 2027.5.0.** PROD does not use it. Active users: `0_DEV/esp32_display_weact.yaml`, `0_DEV/esp32_dev_display.yaml` (already broken, BACKLOG #91) and `0_DEV/esp32_display_ttgo.yml` (not compiled). `examples/esp32c3_dev__no_mqtt.yaml` only sets its log level. The rest are comments.
+- **Other 12.1 / 12.2 notes:** `esp32_camera_web_server` stops other sites from reading the stream (#24431, breaking; only `0_DEV/esp32_cam.yaml`); `remote_transmitter` timing fix on ESP8266 (#24500); BLE memory on Arduino 4 (#24451, not used). Nothing for the PROD devices to change.
+
 ## Positive Fixes
 
 - ESP8266 and MQTT: each queued message needs one allocation instead of 3-4, and a burst is capped at 31 messages (#23444). Helps Office.
@@ -43,14 +52,14 @@ Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch release
 ## Checks done on 2026-12-23
 
 - `esphome config`: 37 of 38 device files pass. The Pump does not: `esphome-overrides/` is not populated on pMacM1e, and the device stays on 2026.5.3 anyway.
-- `esphome compile`: 2026.12.2, all 11 PROD configs except the Pump pass, before and after the move to `includes/set_diagnostics*.yaml`; so do `0_DEV/esp12f_dev.yaml` and `0_DEV/esp32_dev.yaml`. Sizes are in `MEMORY_LOG.md`. On hardware so far: esp12f-15 only (2026-12-23).
+- `esphome compile`: 2026.12.2, all 11 PROD configs except the Pump pass, before and after the move to `includes/set_diagnostics*.yaml`; so do `0_DEV/esp12f_dev.yaml` and `0_DEV/esp32_dev.yaml`. Sizes are in `MEMORY_LOG.md`. On hardware so far: esp12f-15, -21, -25 (2026-12-23).
 - `esphome-overrides/refresh.sh` **not run**: only the pinned Pump and `tests/test_nvm_fram_i2c.yaml` use the override, and the script expects Python 3.14 while this `.venv` has 3.13.
 
 ## Devices to Reflash
 
 Rigs first, simple before complex. Every flash needs Pawelo's OK.
 
-**ESP8266 pace (Pawelo, 2026-12-23): one device at a time, then at least one day of watching `/metrics` in Prometheus before the next.** Office (-10) goes last: it has the most sensors and controls the light. The upgrade itself keeps the entities unchanged (essentials set; -15 already runs the full one). The full diagnostics set is a separate, later step per device, again with a day of watching. Before each flash check that `secrets.yaml` on the build Mac is current (`mqtt_ip` is `mqtt`): it is not in git, and an old one still compiles, but the device loses MQTT. Note the baseline; afterwards compare over the day:
+**ESP8266 pace (Pawelo, 2026-12-23): one device at a time, then at least one day of watching `/metrics` in Prometheus before the next.** Office (-10) goes last: it has the most sensors and controls the light. The upgrade itself keeps the entities unchanged (essentials set; -15 already runs the full one). The full diagnostics set is a separate, later step per device, again with a day of watching (exception by Pawelo: -21 and -25 got both at once). Before each flash check that `secrets.yaml` on the build Mac is current (`mqtt_ip` is `mqtt`): it is not in git, and an old one still compiles, but the device loses MQTT. Note the baseline; afterwards compare over the day:
 
 - `up{instance=~"<device>.*"}`: no new failed scrapes
 - `scrape_samples_scraped{instance=~"<device>.*"}`: constant; a lower number means the response was cut off
@@ -60,8 +69,9 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 |----------|--------|----------|--------------------------|
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
-| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30 before the next device |
-| 2 | esp12f-21, esp12f-11, esp12f-25 | ESP8266 | One at a time in this order, at least a day apart; -25 has the smallest memory margin. DS18B20 on -21, doorbell on -11 |
+| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30 |
+| 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32) before the next device |
+| 2 | esp12f-11 | ESP8266 | Next, after a clean day. Doorbell |
 | 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266: heap, complete `/metrics`, light control |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
 | 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |

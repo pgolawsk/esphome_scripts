@@ -50,13 +50,14 @@
 # FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics.yaml, same entities (BACKLOG #20, #21, #22)
 # FLUX, 20261223, Full diagnostics package (set_diagnostics.yaml): adds boot time (sensor and text), Wi-Fi details and Wi-Fi strength
 # FLUX, 20261223, Back to the entities flashed on 20261213 (set_diagnostics_essentials.yaml); the full set was never flashed, it comes per device after a day without /metrics losses
+# FLUX, 20261223, Full diagnostics set (set_diagnostics.yaml) for the flash to ESPHome 2026.12.2, Pawelo's request; adds boot time, Wi-Fi details and Wi-Fi strength; version bumped
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_SSss_MMmm__PP.yaml --device 192.168.x.x
 # here are default values if those are not given via command line
 substitutions:
   devices: "Temperatures via DS18B20, Temperature and Humidity via SHTx30"
-  version: "20261213"
+  version: "20261223"
   fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
 
   devicename: esp12f-21
@@ -96,12 +97,9 @@ substitutions:
 # #     refresh: $updates
 
 packages:
-  diagnostics: !include ../includes/set_diagnostics_essentials.yaml
+  diagnostics: !include ../includes/set_diagnostics.yaml
 
 text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  # - !include ../sensors/text_uptime_boot.yaml
-  # - !include ../sensors/text_wifi_info.yaml
   # - !include ../sensors/text_firmware.yaml
 
 binary_sensor:
@@ -109,9 +107,6 @@ binary_sensor:
   - !include ../sensors/binary_ha_connected.yaml
 
 sensor:
-  - !include ../sensors/uptime.yaml
-  # - !include ../sensors/uptime_boot.yaml
-  # - !include ../sensors/wifi_strength.yaml
 
   # Temperature Dallas sensor
   - !include {file: ../sensors/temp_ds18b20.yaml, vars: {ix: "Dwall", wire_id: "ow_a", address: "0xc00000000c511a28", min_temp: -10, max_temp: 50}}  # 1m cable

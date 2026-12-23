@@ -6,6 +6,7 @@
 # NOTE: 10 - use with caution, read https://www.letscontrolit.com/forum/viewtopic.php?t=1462
 # FLUX, 20260510, Lowercased sensor filename references for cross-platform portability (BACKLOG items 1-2)
 # WARN: DO NOT ADD any more sensors as it will impact /metrics (prometheus) and in worst case brick the device
+#   (full diagnostics set since 20261223 on ESPHome 2026.12.2, under observation: check /metrics is complete)
 ###
 # Pawelo 20230115, 1.1.5, created, manipulator LED on https://forums.adafruit.com/viewtopic.php?f=25&t=72272
 # Pawelo 20230923, 1.1.5, added HA Connected binary sensor
@@ -44,14 +45,16 @@
 # FLUX, 20261213, Wi-Fi diagnostics: SSID/BSSID visible (text_wifi_info ssid_internal false), heap fragmentation sensor (sensors/debug_fragmentation.yaml)
 # FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics.yaml, same entities (BACKLOG #20, #21, #22)
 # FLUX, 20261223, Diagnostics package renamed to set_diagnostics_essentials.yaml, same entities; not the full set: it adds wifi_strength, which cut /metrics here (see 20250115)
+# FLUX, 20261223, Full diagnostics set (set_diagnostics.yaml) for the flash to ESPHome 2026.12.2, Pawelo's decision; adds boot time, uptime text and Wi-Fi strength; if /metrics is cut off again, go back to set_diagnostics_essentials.yaml; version bumped
 
 # WARN: DO NOT ADD any more sensors as it will impact /metrics (prometheus) and in worst case brick the device
+#   (full diagnostics set since 20261223 on ESPHome 2026.12.2, under observation: check /metrics is complete)
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_SSss_MMmm__PP.yaml --device 192.168.x.x
 # here are default values if those are not given via command line
 substitutions:
   devices: "Temperature and Humidity via SHTx30, Illuminance, Color via TCS34725"
-  version: "20261213"
+  version: "20261223"
   fast_connect: false  # attic: no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
 
   devicename: esp12f-25
@@ -83,10 +86,9 @@ substitutions:
 <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO4", scl: "GPIO5"}}
 
 packages:
-  diagnostics: !include ../includes/set_diagnostics_essentials.yaml
+  diagnostics: !include {file: ../includes/set_diagnostics.yaml, vars: {ssid_internal: "false"}}  # SSID + BSSID visible in HA/Prometheus (AP diagnostics)
 
 text_sensor:
-  - !include {file: ../sensors/text_wifi_info.yaml, vars: {ssid_internal: "false"}}  # SSID + BSSID visible in HA/Prometheus (AP diagnostics)
   # - !include ../sensors/text_firmware.yaml
 
   # Sun component
@@ -100,7 +102,6 @@ binary_sensor:
   - !include ../sensors/binary_ha_connected.yaml
 
 sensor:
-  - !include ../sensors/uptime.yaml
 
   # DEBUG component
   - !include ../sensors/debug_fragmentation.yaml

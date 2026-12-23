@@ -277,7 +277,7 @@ Remaining folder contain partial YAML configurations for single elements or sets
 - `i2s` - scripts for i2s sound devices (mic, speaker, ...)
 - `includes` - basic scripts for ESP boards, wifi, mqtt, ota, ...
   - `board_...` scripts may contain wiring instructions - please READ those
-  - `set_diagnostics.yaml` - diagnostic sensors and restart buttons, the full and default set, used by most `2_PROD` devices, included once under `packages:`; `set_diagnostics_essentials.yaml` is the smaller set for boards short of RAM, used by most ESP8266 devices (no uptime, boot time, Wi-Fi details, Wi-Fi strength)
+  - `set_diagnostics.yaml` - diagnostic sensors and restart buttons, the full and default set, used by most `2_PROD` devices, included once under `packages:`; `set_diagnostics_essentials.yaml` is the smaller set for boards short of RAM, used by esp12f-10 and esp12f-11 (no uptime, boot time, Wi-Fi details, Wi-Fi strength)
 - `interfaces` - interface configs (`i2c`, `uart`, `dallas`, display pages), loaded via `!include`
 - `lights` - list of switches intended to include them under `light:` section
 - `outputs` - list of outputs intended to include them under `output:` section

@@ -27,7 +27,7 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 | Item | Version |
 |------|---------|
 | Installed in `.venv` | **2026.12.2** on pMacM1e (latest as of 2026-12-23) |
-| Last used to flash | **2026.12.2**: esp12f-15 (2026-12-23); **2026.11.3**: esp12f-10/11/21/25, esp32-05/06/14/36 (2026-12-13), esp12f-26f, esp32-36f (2026-12-14), esp32-07 (2026-12-22); 2026.11.0: rig esp32-30; esp32-39: on the bench; esp32-35 Pump: pinned 2026.5.3 |
+| Last used to flash | **2026.12.2**: esp12f-15/21/25 (2026-12-23); **2026.11.3**: esp12f-10/11, esp32-05/06/14/36 (2026-12-13), esp12f-26f, esp32-36f (2026-12-14), esp32-07 (2026-12-22); 2026.11.0: rig esp32-30; esp32-39: on the bench; esp32-35 Pump: pinned 2026.5.3 |
 | Min version | **2026.11.0** board default; per-device pins below |
 
 Every `includes/board_*.yaml` sets `min_version` (default 2026.11.0, `board_esp32__water_pump.yaml` 2026.4.0). A device overrides it with the `esphome_min_version` substitution. 2 of 12 PROD configs do:
