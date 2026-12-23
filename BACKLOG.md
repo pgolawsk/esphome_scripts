@@ -171,6 +171,7 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 **Suggested fix:** move the display to the built-in `epaper_spi` with model `weact-2.9in-3c`, as `2_PROD/esp32-05_Shades_WinterGardenUpp.yaml` and `2_PROD/esp32-35_Pump_Garage.yaml` do. Needs a look at the real display afterwards.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — not fixed, moved to `deprecated/esp32_dev_display.yaml` (Pawelo): the display already runs on `epaper_spi` in `2_PROD/esp32-05`, `2_PROD/esp32-35` and `0_DEV/esp32-05` (`0_DEV/esp32c3_dev.yaml` uses it too, with another panel, `waveshare-2.13in-v3`).
 
 ---
 
@@ -356,6 +357,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Extract `set_subscribed_neighbor_sensors.yaml` package.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — no package needed: no esp32-05 display page uses the 10 sensors, so they are commented out in `2_PROD/` and `0_DEV/` (reaches the device at its next flash). `2_PROD/esp32-35` keeps its own list; `page_home_temps` uses 8 of the 10.
 
 ---
 
@@ -872,6 +874,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Effort:** S (+ Mosquitto config)
 **Severity:** Minor (depends on threat model)
 **Progress 2026-11-08:** `secrets.yaml` now holds non-empty `mqtt_user`/`mqtt_password` (shared `esp` account); `secrets_example.yaml` intentionally keeps empty placeholders. 9 devices still connect anonymously (esp12f-10/-11/-15/-21/-25, esp32-05/-06/-14/-36) and move to `esp` on their next normal upgrade. Item closes when the broker is switched to `allow_anonymous false` (HAL, Phase 3), after the last of the nine is confirmed on `esp`.
+**Progress 2026-12-23 (FLUX, broker logs in Loki):** the last login of all 12 PROD devices, including esp32-06 and esp32-39, is as `esp`, and neither broker logged an anonymous connect in the last 7 days. Not visible this way: non-ESP clients on one connection for longer than 7 days. Left: `allow_anonymous false` on the broker (HAL).
 
 ### 74. `secrets.yaml` contains plaintext Tuya `local_key` values
 

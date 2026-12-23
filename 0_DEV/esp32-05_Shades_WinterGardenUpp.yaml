@@ -53,6 +53,7 @@
 # FLUX, 20260512, Removed board_variant/board/flash_write_interval substitutions; defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260512, Removed project_name/framework_version/flash_size substitution(s); defaults now provided by board file via Jinja (Jinja default pattern extension, mirrors BACKLOG #10)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
+# FLUX, 20261223, Commented out the 10 value_mqtt_subscribe sensors: no display page uses them (BACKLOG #23)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -167,19 +168,19 @@ sensor:
   - !include {file: ../sensors/lux_bh1750.yaml, vars: {ix: "U", bus_id: "bus_b", address: "0x23", room: "${room2}", mqtt_location: "${mqtt_location2}", mqtt_room: "${mqtt_room2}"}}
   - !include {file: ../sensors/lux_uv_ltr390.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x53", uv_step: 11.0, uv_step_min_degree: 15.0, sensor_south_azimuth: 187.0, sensor_elevation_direction: 0.0}}
 
-  # Various MQTT sensors
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/entrance/temperature", id: "temp_entrance", name: "Temperature Entrance", unit: "°C", mdi_icon: "thermometer"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/upstairs/temperature", id: "temp_upstairs", name: "Temperature Upstairs", unit: "°C", mdi_icon: "thermometer"}}
+  # Various MQTT sensors (disabled: no display page uses them)
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/entrance/temperature", id: "temp_entrance", name: "Temperature Entrance", unit: "°C", mdi_icon: "thermometer"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/upstairs/temperature", id: "temp_upstairs", name: "Temperature Upstairs", unit: "°C", mdi_icon: "thermometer"}}
 
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature", id: "temp_underfloor", name: "Temperature Underfloor", unit: "°C", mdi_icon: "thermometer"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature_Dwall", id: "temp_underfloorW", name: "Temperature Underfloor Wall", unit: "°C", mdi_icon: "thermometer"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature_Dboiler", id: "temp_underfloorB", name: "Temperature Underfloor Boiler", unit: "°C", mdi_icon: "thermometer"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/aquarium_window/temperature", id: "temp_aquariumW", name: "Temperature Aquarium Window", unit: "°C", mdi_icon: "thermometer"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature", id: "temp_underfloor", name: "Temperature Underfloor", unit: "°C", mdi_icon: "thermometer"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature_Dwall", id: "temp_underfloorW", name: "Temperature Underfloor Wall", unit: "°C", mdi_icon: "thermometer"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/temperature_Dboiler", id: "temp_underfloorB", name: "Temperature Underfloor Boiler", unit: "°C", mdi_icon: "thermometer"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/aquarium_window/temperature", id: "temp_aquariumW", name: "Temperature Aquarium Window", unit: "°C", mdi_icon: "thermometer"}}
 
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/entrance/humidity", id: "hum_entrance", name: "Humidity Entrance", unit: "%", mdi_icon: "water-percent"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/upstairs/humidity", id: "hum_upstairs", name: "Humidity Upstairs", unit: "%", mdi_icon: "water-percent"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/humidity", id: "hum_underfloor", name: "Humidity Underfloor", unit: "%", mdi_icon: "water-percent"}}
-  - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/aquarium_window/humidity", id: "hum_aquariumW", name: "Humidity Aquarium Window", unit: "%", mdi_icon: "water-percent"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/entrance/humidity", id: "hum_entrance", name: "Humidity Entrance", unit: "%", mdi_icon: "water-percent"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "home/upstairs/humidity", id: "hum_upstairs", name: "Humidity Upstairs", unit: "%", mdi_icon: "water-percent"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/underfloor/humidity", id: "hum_underfloor", name: "Humidity Underfloor", unit: "%", mdi_icon: "water-percent"}}
+  # - !include {file: ../sensors/value_mqtt_subscribe.yaml, vars: {topic: "measures/aquarium_window/humidity", id: "hum_aquariumW", name: "Humidity Aquarium Window", unit: "%", mdi_icon: "water-percent"}}
 
 output:
   # LEDs
