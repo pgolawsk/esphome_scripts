@@ -55,7 +55,7 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
 | 1 | esp12f-15 Upstairs | ESP8266 | Simplest; also brings the new Wake-on-LAN button |
-| 2 | esp12f-25, esp12f-21, esp12f-11 | ESP8266 | DS18B20 on -21, doorbell on -11 |
+| 2 | esp12f-25, esp12f-21, esp12f-11 | ESP8266 | DS18B20 on -21, doorbell on -11. -21 and -11 get the full diagnostics set, -25 stays on essentials. On each: heap, max block and a complete `/metrics` right after the flash and after ≥ 2 h |
 | 3 | esp12f-10 Office | ESP8266 | Heap and complete `/metrics` |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
 | 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |

@@ -44,6 +44,7 @@
 # FLUX, 20261213, fast_connect off (attic AP roaming: the saved BSSID kept the device on a weaker AP after restarts); version bumped
 # Pawelo, 20261222, added WOL button for computer1 (name and mac in secrets.yaml)
 # FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
+# FLUX, 20261223, Diagnostics package renamed: set_diagnostics.yaml is now the full, default set
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -84,7 +85,7 @@ substitutions:
 <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO4", scl: "GPIO5"}}
 
 packages:
-  diagnostics: !include ../includes/set_diagnostics_with_uptime_wifi.yaml
+  diagnostics: !include ../includes/set_diagnostics.yaml
 
 text_sensor:
   # - !include ../sensors/text_firmware.yaml

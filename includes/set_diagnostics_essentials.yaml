@@ -1,0 +1,20 @@
+---
+#* Diagnostics package, essentials: version, reset reason, RSSI, heap and loop time, restart buttons
+#* For boards short of RAM; the default is the full set in set_diagnostics.yaml, which includes this one
+#! needs interfaces/debug.yaml in the device file (the update interval differs per device)
+#? vars (optional): debug_sensor - "debug" (default) or "debug_with_psram"
+# FLUX, 20261223, created from the blocks repeated in every 2_PROD file (BACKLOG #20, #21, #22)
+# FLUX, 20261223, renamed from set_diagnostics.yaml; that name now belongs to the full set
+
+text_sensor:
+  - !include ../sensors/text_version.yaml
+  - !include ../sensors/text_debug.yaml
+
+sensor:
+  - !include ../sensors/wifi_signal.yaml
+  - !include ../sensors/${debug_sensor | default("debug")}.yaml
+
+button:
+  - !include ../buttons/restart_button.yaml
+  - !include ../buttons/safe_mode_restart_button.yaml
+  - !include ../buttons/factory_reset_button.yaml

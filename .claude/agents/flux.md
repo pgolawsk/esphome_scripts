@@ -168,6 +168,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 - OTA: `ota.yaml`. Web: `web_server.yaml` (v3), `web_server_basic.yaml` (no `sorting_groups`; v2, or the deprecated v1). Time: `time_sntp.yaml`, `time_sntp_with_sun.yaml`. Sun: `sun.yaml`. Prometheus: `prometheus.yaml`.
 - PSRAM: `psram.yaml` (mode `quad` or `octal`).
 - Globals: `globals_display_cycle.yaml`, `globals_water_totals_restore.yaml` (water-total globals restored from FRAM; used by `esp32-35`).
+- Diagnostics packages: `set_diagnostics.yaml` (full set, default in `2_PROD/`), `set_diagnostics_essentials.yaml` (boards short of RAM). Include one of them under `packages:`; rule and exceptions in `AGENTS.md`. On ESP8266 check `/metrics` after a flash: the response is one RAM buffer and is cut off silently when memory runs out.
 - Other: `color.yaml`, `qr_guestwifi.yaml`.
 
 ### Outputs / lights / switches / buttons / covers / fans / i2s / selects
