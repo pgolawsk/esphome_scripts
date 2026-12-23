@@ -54,10 +54,10 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-23 | **2026.12.2** | esp12f-21 Underfloor | config as in the repo | 37 484 B (45.8%) | 540 732 B (51.8%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow | config as in the repo | 38 388 B (46.9%) | 542 700 B (52.0%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | `0_DEV/esp12f_dev.yaml` | config as in the repo | 40 820 B (49.8%) | 575 144 B (55.1%) | compile only, **not flashed** |
-| 2026-12-23 | 2026.12.2 | esp12f-10 Office | + full `set_diagnostics.yaml` | 39 244 B (47.9%) | 558 988 B (53.5%) | +1 388 B RAM vs the row above for this device; compile only, **not flashed** |
-| 2026-12-23 | 2026.12.2 | esp12f-11 Entrance_Entry | + full `set_diagnostics.yaml` | 40 012 B (48.8%) | 557 148 B (53.3%) | +2 024 B RAM vs the row above for this device; compile only, **not flashed** |
-| 2026-12-23 | 2026.12.2 | esp12f-21 Underfloor | + full `set_diagnostics.yaml` | 39 496 B (48.2%) | 554 848 B (53.1%) | +2 012 B RAM vs the row above for this device; compile only, **not flashed** |
-| 2026-12-23 | 2026.12.2 | esp12f-25 AquariumWindow | + full `set_diagnostics.yaml` (**trial only**, the repo config uses the essentials set) | 39 764 B (48.5%) | 554 644 B (53.1%) | +1 376 B RAM vs the row above for this device; compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-10 Office | + full `set_diagnostics.yaml` (trial, not in the repo config) | 39 244 B (47.9%) | 558 988 B (53.5%) | +1 388 B RAM vs the row above for this device; compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-11 Entrance_Entry | + full `set_diagnostics.yaml` (trial, not in the repo config) | 40 012 B (48.8%) | 557 148 B (53.3%) | +2 024 B RAM vs the row above for this device; compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-21 Underfloor | + full `set_diagnostics.yaml` (trial, not in the repo config) | 39 496 B (48.2%) | 554 848 B (53.1%) | +2 012 B RAM vs the row above for this device; compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-25 AquariumWindow | + full `set_diagnostics.yaml` (trial, not in the repo config) | 39 764 B (48.5%) | 554 644 B (53.1%) | +1 376 B RAM vs the row above for this device; compile only, **not flashed** |
 
 **Full diagnostics on ESP8266 (2026-12-23, decision input).** Live readings on 2026.11.3 (Prometheus, 9 days to 2026-12-23), before the change:
 
@@ -69,7 +69,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | esp12f-21 | 32 976 B | 29 552 B | 24 944 B | 3 385 B |
 | esp12f-25 | 31 528 B | 18 088 B | 6 880 B | 3 941 B |
 
-`/metrics` grows by about 250 B (only WiFi Strength is not internal), to about 4.2 kB at most. ESPAsyncWebServer holds the whole response in one buffer and cuts it off silently if it cannot grow. Expected heap after the change is about 30 kB, so it fits on -10, -11 and -21. **esp12f-25 stays on `set_diagnostics_essentials.yaml`**: it has the smallest margin (short dips leave a 7–10 kB block), and its history shows `wifi_strength` disabled on 2025-01-15 because `/metrics` was cut off. Not yet confirmed on hardware: after each flash read heap, max block and a complete `/metrics` right away and after ≥ 2 h.
+`/metrics` grows by about 250 B (only WiFi Strength is not internal), to about 4.2 kB at most. ESPAsyncWebServer holds the whole response in one buffer and cuts it off silently if it cannot grow. By this estimate about 30 kB of heap stays free. **Decision (Pawelo, 2026-12-23): -10, -11, -21 and -25 stay on `set_diagnostics_essentials.yaml`**; the full set comes later, one device at a time with at least a day of watching Prometheus, -10 last. -25 is the least likely candidate: smallest margin (short dips leave a 7–10 kB block), and `wifi_strength` was disabled there on 2025-01-15 because `/metrics` was cut off.
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 

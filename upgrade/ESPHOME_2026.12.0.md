@@ -50,13 +50,19 @@ Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch release
 
 Rigs first, simple before complex. Every flash needs Pawelo's OK.
 
+**ESP8266 pace (Pawelo, 2026-12-23): one device at a time, then at least one day of watching `/metrics` in Prometheus before the next.** Office (-10) goes last: it has the most sensors and controls the light. The upgrade itself keeps the entities unchanged (essentials set; -15 already runs the full one), except the new Wake-on-LAN button on -15. The full diagnostics set is a separate, later step per device, again with a day of watching. Before each flash note the baseline; afterwards compare over the day:
+
+- `up{instance=~"<device>.*"}`: no new failed scrapes
+- `scrape_samples_scraped{instance=~"<device>.*"}`: constant; a lower number means the response was cut off
+- `esphome_sensor_value{id=~"<device>_heap_.*"}`: heap free and max block, including the short dips
+
 | Priority | Device | Platform | Reason / what to verify |
 |----------|--------|----------|--------------------------|
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
 | 1 | esp12f-15 Upstairs | ESP8266 | Simplest; also brings the new Wake-on-LAN button |
-| 2 | esp12f-25, esp12f-21, esp12f-11 | ESP8266 | DS18B20 on -21, doorbell on -11. -21 and -11 get the full diagnostics set, -25 stays on essentials. On each: heap, max block and a complete `/metrics` right after the flash and after ≥ 2 h |
-| 3 | esp12f-10 Office | ESP8266 | Heap and complete `/metrics` |
+| 2 | esp12f-21, esp12f-11, esp12f-25 | ESP8266 | One at a time in this order, at least a day apart; -25 has the smallest memory margin. DS18B20 on -21, doorbell on -11 |
+| 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266: heap, complete `/metrics`, light control |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
 | 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |
 | 6 | esp32-14 Salon | ESP32-S3 | IR remotes and audio, on site |

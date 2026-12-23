@@ -46,13 +46,14 @@
 # FLUX, 20261213, fast_connect off (no saved BSSID, the SDK re-picks the AP on every connect, as on -15/-25/-10); version already 20261213
 # FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics.yaml, same entities (BACKLOG #20, #21, #22)
 # FLUX, 20261223, Full diagnostics package (set_diagnostics.yaml): adds boot time (sensor and text), Wi-Fi details and Wi-Fi strength
+# FLUX, 20261223, Back to the entities flashed on 20261213 (set_diagnostics_essentials.yaml); the full set was never flashed, it comes per device after a day without /metrics losses
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
 # here are default values if those are not given via command line
 substitutions:
   devices: "Temperature, Humidity, Pressure, Gas Resistance via BME680, Illuminance via BH1750 and Gate/Doorbell via GPIO"
-  version: "20261223"
+  version: "20261213"
   fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
 
   devicename: esp12f-11
@@ -91,9 +92,12 @@ substitutions:
 # <<: !include {file: ../interfaces/i2c_bme68x_bsec2.yaml, vars: {ix: "", address: "0x77"}}  #!not working (bricked ESP12F device)
 
 packages:
-  diagnostics: !include ../includes/set_diagnostics.yaml
+  diagnostics: !include ../includes/set_diagnostics_essentials.yaml
 
 text_sensor:
+  - !include ../sensors/text_uptime.yaml
+  # - !include ../sensors/text_uptime_boot.yaml
+  # - !include ../sensors/text_wifi_info.yaml
   # - !include ../sensors/text_firmware.yaml
 
   # - !include ../sensors/text_air_quality_bme68x.yaml #!not working (bricked ESP12F device)
@@ -113,6 +117,9 @@ binary_sensor:
   - !include {file: ../sensors/binary_doorbell.yaml, vars: {ix: "", doorbell_name: "Doorbell", gpio: "GPIO12", delay_on: '2s', room: "${room2}", mqtt_location: "${mqtt_location2}", mqtt_room: "${mqtt_room2}"}}
 
 sensor:
+  - !include ../sensors/uptime.yaml
+  # - !include ../sensors/uptime_boot.yaml
+  # - !include ../sensors/wifi_strength.yaml
 
   # Sun component
   # - !include ../sensors/sun_elevation.yaml

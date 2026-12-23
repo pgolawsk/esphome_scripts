@@ -330,7 +330,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Create `buttons/set_diagnostic_buttons.yaml` with the triplet; include via `packages: { diagnostic: !include ../buttons/set_diagnostic_buttons.yaml }`.
 **Effort:** M
 **Severity:** Cosmetic
-**Status:** ✅ done 2026-12-23 — new packages `includes/set_diagnostics.yaml` (full set, default, used in 10 of 12 PROD files) and `includes/set_diagnostics_essentials.yaml` (smaller set for boards short of RAM, used by esp12f-25). The rendered config is unchanged for esp12f-15, esp12f-25 and the ESP32 devices; esp12f-10/-11/-21 gain the entities they lacked (+1.4 to +2.0 kB static RAM, see `upgrade/MEMORY_LOG.md`). `esp32-35` keeps its own list until it leaves 2026.5.3, because its config cannot be validated in this repo state; its `ssid_internal` is supported by the full package. `shutdown_button.yaml` stays in the device files: ESP8266 devices do not use it.
+**Status:** ✅ done 2026-12-23 — new packages `includes/set_diagnostics.yaml` (full set, default; esp12f-15 and the six ESP32 devices) and `includes/set_diagnostics_essentials.yaml` (smaller set for boards short of RAM; esp12f-10, -11, -21, -25). The rendered config of all 11 is unchanged. Moving the four to the full set costs +1.4 to +2.0 kB static RAM and is a separate step, see `upgrade/MEMORY_LOG.md`. `esp32-35` keeps its own list until it leaves 2026.5.3, because its config cannot be validated in this repo state; its `ssid_internal` is supported by the full package. `shutdown_button.yaml` stays in the device files: ESP8266 devices do not use it.
 
 ### 21. `text_uptime` + `text_version` + `text_wifi_info` + `text_debug` repeated in every PROD file
 
