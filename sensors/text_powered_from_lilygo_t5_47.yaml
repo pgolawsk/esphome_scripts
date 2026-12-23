@@ -2,6 +2,7 @@
 # * Powered From text sensor on LilyGo T5 screen
 # Pawelo, 20230314, created on my own
 # Pawelo, 20250716, adjusted to arduino 3.1.3 and esphome 2025.07 - replaced to_string() with optional<std::string>()
+# FLUX, 20261223, NaN check via std::isnan: optional<std::string>(float) does not compile on ESPHome 2026.11.3
 
 platform: template
 name: "${devicename} Powered From${ix}"
@@ -9,7 +10,7 @@ id: powered_from${ix}
 icon: mdi:power-plug
 state_topic: $devicename/powered_from${ix}
 lambda: |-
-  if (optional<std::string>(id(batt_volt${ix})->state) == "nan" ) {
+  if (std::isnan(id(batt_volt${ix})->state)) {
     return optional<std::string>("Checking...");
   }
   if (id(batt_volt${ix})->state > ${usb_threshold_voltage}) {
