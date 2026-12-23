@@ -180,7 +180,7 @@ In the impact file (`ESPHOME_<version>.md`), update the **Devices to Reflash** t
 upgrade/
 ├── SOP_upgrade.md          ← this file
 ├── COMPONENTS.md           ← repo component inventory (updated each cycle)
-├── ESPHOME_2026.4.5.md     ← impact file for 2026.4.5 (covers 2026.2 → 2026.4.5)
+├── ESPHOME_2026.12.0.md    ← impact file for 2026.12.0 (covers 2026.11.3 → 2026.12.2)
 └── ESPHOME_<next>.md       ← created on next upgrade
 ```
 

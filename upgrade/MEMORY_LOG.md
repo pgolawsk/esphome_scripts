@@ -48,6 +48,12 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat (`0_DEV/esp12f_TH_S.yaml`) | boot buffer 2 kB (shared includes), config unchanged (hash 0x92976d33) | 39 220 B (47.9% of 81 920) | 559 636 B (53.6% of 1 044 464) | **flashed OTA 20:27**; was 2026.11.0 |
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + `sensors/wifi_channel.yaml` (hash 0xcd2c48a4) | as above | 39 332 B (48.0%) | 560 124 B (53.6%) | **flashed OTA 23:17**; RAM +112 B, flash +488 B for the channel sensor |
 | 2026-12-21 | 2026.11.3 | esp32-39 Attic | temporary build, not in the repo: `output_power: 10dB`, `fast_connect: false`; boot buffer 2 kB | 54 432 B (30.1%) | 1 069 935 B (58.3%) | Flashed over OTA from safe mode. Runtime right after boot, sensors disconnected: heap free 228 512 B, max block 110 592 B |
+| 2026-12-23 | **2026.12.2** | esp12f-10 Office | config as in the repo | 37 856 B (46.2%) | 547 680 B (52.4%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp12f-11 Entrance_Entry | config as in the repo | 37 988 B (46.4%) | 543 084 B (52.0%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp12f-15 Upstairs | config as in the repo | 38 124 B (46.5%) | 508 260 B (48.7%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp12f-21 Underfloor | config as in the repo | 37 484 B (45.8%) | 540 732 B (51.8%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow | config as in the repo | 38 388 B (46.9%) | 542 700 B (52.0%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | `0_DEV/esp12f_dev.yaml` | config as in the repo | 40 820 B (49.8%) | 575 144 B (55.1%) | compile only, **not flashed** |
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -89,6 +95,13 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-21 | 2026.11.3 | esp32-07 Sewage UAT | Haba Blower Minutes 32-bit (2002 high word, 2003 low word); mounted at the final place (hash 0x1c03d0a2) | 116 641 B (36.3%) | 1 196 821 B (65.2%) | **flashed OTA 2026-12-21**; heap free 165 240 B; Blower Minutes 1 907 573; RAM +0 B, flash +6 B |
 | 2026-12-22 | 2026.11.3 | esp32-07 Sewage **PROD** (`2_PROD/esp32-07_Sewage.yaml`) | promoted from UAT: `mqtt_location: outside` (hash 0x1872edd6) | 116 641 B (36.3%) | 1 196 869 B (65.2%) | **flashed OTA 09:28**; heap free 165 148 B, max block 114 688 B ~1 min after boot; RAM +0 B, flash +48 B; RSSI −58 dBm |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + `sensors/wifi_channel.yaml` (hash 0x2855c5d1) | as above | 163 968 B (36.3%) | 1 259 776 B (68.7%) | **flashed OTA 23:18**; RAM +120 B, flash +534 B |
+| 2026-12-23 | **2026.12.2** | esp32-05 Shades_WinterGardenUpp | config as in the repo | 67 872 B (37.6%) | 1 326 523 B (72.3%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-06 Garden_Gateway | config as in the repo | 58 060 B (32.1%) | 1 115 243 B (60.8%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-07 Sewage | config as in the repo | 116 270 B (36.2%) | 1 174 988 B (64.0%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-14 Salon | config as in the repo | 137 595 B (40.3%) | 1 304 695 B (33.2%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-36 Garage_Gate | config as in the repo | 115 914 B (36.1%) | 1 200 990 B (65.4%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-39 Attic | config as in the repo | 56 881 B (31.5%) | 1 067 932 B (58.2%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | `0_DEV/esp32_dev.yaml` | config as in the repo | 56 425 B (31.2%) | 1 084 976 B (59.1%) | compile only, **not flashed** |
 
 ## Runtime heap (flashed devices)
 

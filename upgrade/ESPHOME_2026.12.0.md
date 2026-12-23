@@ -1,0 +1,65 @@
+# ESPHome 2026.12.0 — Upgrade Impact for esphome_scripts
+
+Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
+
+> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **No device flashed yet.**
+> **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
+> **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware.
+
+---
+
+## Read before the first flash
+
+1. **ESP32: going back to 2026.11 or older resets small preferences** (#22127). Values up to 8 bytes (switch and select restore states, cover position, `globals` with `restore_value`) are rewritten in a new format as they change. Upgrading keeps them; a downgrade resets the converted ones to defaults. Wi-Fi credentials survive. This matters most for `esp32-06`, which fell back to the old image twice (brownout, KI-2); `esp32-39` showed the same signature on 2026.8.2.
+2. **Home Assistant must be 2026.9.0 or newer** (#23400). With an older one, all entities of a flashed device are recreated and helpers built on them are deleted. House: Loki shows HA 2026.12.2 / 2026.12.3 in the last 7 days, fine. Flat: HA 2026.12.2 per the 2026-12-14 note in `ESPHOME_2026.11.0.md`, fine.
+3. **ESP32 framework jump** (#22902): ESP-IDF 5.5.6 → **6.1.1**, Arduino 3.3.12 → **4.0.0** through `framework_version: recommended`. The largest risk of this release for ESP32; the rigs must gate it.
+
+## Breaking Changes
+
+| Change | Affects | Action |
+|--------|---------|--------|
+| Preferences format, downgrade resets (#22127) | all ESP32 | see above |
+| Entity keys hashed from the raw name (#23400) | all devices, through HA | see above |
+| ESP-IDF minimum 5.4.3 (#23520, #23529, #23545) | none, all use `recommended` | none |
+| MQTT messages passed as `StringRef` (#23444) | `on_message` in `mqtt_with_rtttl.yaml`, `value_mqtt_subscribe.yaml`, `text_mqtt_subscribe.yaml` | none, YAML `x` stays `std::string`; compiles |
+| `api` client triggers pass `StringRef` (#21892) | `on_client_connected` in `includes/api_services__water.yaml` (Pump, and the `0_DEV/esp32-30_water_totals_test.yaml` test) and `i2s/set_i2s_voice_assistant*.yaml` (`0_DEV/esp32s3_dev.yaml`); none reads the client info | none |
+| WPA3 SAE-PK off by default (#22994) | ESP32 | none |
+| Brainpool / secp256k1 TLS curves off (#22993) | none | none |
+| `epaper_spi` Sticky models merged (#23693) | not our models (`weact-2.9in-3c`) | none |
+| `cover: on_open`, `light: addressable_set` 0-255 lambdas, `hm3301` aqi, `combination` spelling, `remote_base` Toto and others | not used (grep) | none |
+
+## Worth a look later
+
+- `api: on_client_synced` (#21892): fires when HA is really ready. Better fit than `on_client_connected` for the Pump totals restore, once the Pump leaves 2026.5.3.
+- `wifi_info` channel sensor (#22142): could replace the custom `sensors/wifi_channel.yaml`.
+- `ota` prints a warning that `password` wastes flash and RAM and recommends `encryption` (already on 2026.11.3).
+- Merge-key warnings (`Key '...' was dropped while processing a '<<' merge`) come from our override-by-order pattern: 56 across all configs, same count as on 2026.11.3. Harmless.
+
+## Positive Fixes
+
+- ESP8266 and MQTT: each queued message needs one allocation instead of 3-4, and a burst is capped at 31 messages (#23444). Helps Office.
+- `sht3xd` waits for the soft reset before measuring (#23298); `esp8266` `delay()` waits the full time (#23382); several Wi-Fi reconnect fixes (#23698-#23701).
+
+## Checks done on 2026-12-23
+
+- `esphome config`: 37 of 38 device files pass. The Pump does not: `esphome-overrides/` is not populated on pMacM1e, and the device stays on 2026.5.3 anyway.
+- `esphome compile`: 2026.12.2, all 11 PROD configs except the Pump pass, before and after the move to `includes/set_diagnostics*.yaml`; so do `0_DEV/esp12f_dev.yaml` and `0_DEV/esp32_dev.yaml`. Sizes are in `MEMORY_LOG.md`. Nothing has been flashed or tested on hardware.
+- `esphome-overrides/refresh.sh` **not run**: only the pinned Pump and `tests/test_nvm_fram_i2c.yaml` use the override, and the script expects Python 3.14 while this `.venv` has 3.13.
+
+## Devices to Reflash
+
+Rigs first, simple before complex. Every flash needs Pawelo's OK.
+
+| Priority | Device | Platform | Reason / what to verify |
+|----------|--------|----------|--------------------------|
+| 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
+| 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
+| 1 | esp12f-15 Upstairs | ESP8266 | Simplest; also brings the new Wake-on-LAN button |
+| 2 | esp12f-25, esp12f-21, esp12f-11 | ESP8266 | DS18B20 on -21, doorbell on -11 |
+| 3 | esp12f-10 Office | ESP8266 | Heap and complete `/metrics` |
+| 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
+| 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |
+| 6 | esp32-14 Salon | ESP32-S3 | IR remotes and audio, on site |
+| 7 | esp32-05, esp32-06 | ESP32 | Last. -06 has the brownout fallback history (KI-2): a fallback now also means the preferences reset |
+| — | esp32-39 Attic | ESP32 | On the bench, needs repair first |
+| — | esp32-35 Pump_Garage | ESP32 | **Stay on 2026.5.3** |

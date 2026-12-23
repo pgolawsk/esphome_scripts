@@ -18,7 +18,7 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 | Development devices | 28 |
 | Reusable includes | 34 |
 | Sensor definitions | 80 |
-| Snapshot date | 2026-12-13 (version table only) |
+| Snapshot date | 2026-12-23 (version tables only) |
 
 ---
 
@@ -26,8 +26,8 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 
 | Item | Version |
 |------|---------|
-| Installed in `.venv` | **2026.11.3** (latest as of 2026-12-13) |
-| Last used to flash | **2026.11.3** (2026-12-13): esp12f-10/11/15/21/25; esp32-07 (2026-12-22); 2026.11.0: rigs esp12f-29 (now esp12f-26f), esp32-30; 2026.10.2: esp32-14, esp32-36; 2026.8.2: esp32-05, esp32-06; esp32-39: unknown (offline); esp32-35 Pump: pinned 2026.5.3 |
+| Installed in `.venv` | **2026.12.2** on pMacM1e (latest as of 2026-12-23) |
+| Last used to flash | **2026.11.3**: esp12f-10/11/15/21/25, esp32-05/06/14/36 (2026-12-13), esp12f-26f, esp32-36f (2026-12-14), esp32-07 (2026-12-22); 2026.11.0: rig esp32-30; esp32-39: on the bench; esp32-35 Pump: pinned 2026.5.3 |
 | Min version | **2026.11.0** board default; per-device pins below |
 
 Every `includes/board_*.yaml` sets `min_version` (default 2026.11.0, `board_esp32__water_pump.yaml` 2026.4.0). A device overrides it with the `esphome_min_version` substitution. 2 of 12 PROD configs do:
@@ -271,8 +271,6 @@ Examples: `esp12f-10_Office.yaml`, `esp32-35_Pump_Garage.yaml`
 | `wifi.yaml` | Default AP |
 | `wifi_main.yaml` | Primary indoor AP |
 | `wifi_outside.yaml` | Outdoor perimeter |
-| `wifi_multi.yaml` | Multi-network fallback |
-| `wifi__bssid.yaml` | MAC-address specific (roaming prevention) |
 
 ### Flash / OTA Config
 

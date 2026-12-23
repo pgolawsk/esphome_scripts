@@ -23,7 +23,7 @@ bash check_esphome_version.sh --auto
 # 3. Open upgrade/ and follow SOP_upgrade.md
 ```
 
-The current impact file is **`ESPHOME_2026.4.5.md`** (covers 2026.2 → 2026.4.5).
+The current impact file is **`ESPHOME_2026.12.0.md`** (covers 2026.11.3 → 2026.12.2).
 Start there to see which devices still need reflashing.
 
 ## Convention
