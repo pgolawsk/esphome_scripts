@@ -330,6 +330,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Create `buttons/set_diagnostic_buttons.yaml` with the triplet; include via `packages: { diagnostic: !include ../buttons/set_diagnostic_buttons.yaml }`.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — new packages `includes/set_diagnostics.yaml` (base set, ESP8266) and `includes/set_diagnostics_with_uptime_wifi.yaml` (ESP32 and Upstairs), used in 11 of 12 PROD files. The rendered config of each is identical before and after. `esp32-35` keeps its own list until it leaves 2026.5.3, because its config cannot be validated in this repo state; its `ssid_internal` is supported by the larger package. The two sets exist because the ESP8266 devices carry fewer entities on purpose. `shutdown_button.yaml` stays in the device files: ESP8266 devices do not use it.
 
 ### 21. `text_uptime` + `text_version` + `text_wifi_info` + `text_debug` repeated in every PROD file
 
@@ -339,6 +340,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Note (2026-12-13):** esp12f-25 AquariumWindow passes `ssid_internal: "false"` too (AP diagnostics); keep it for both devices.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — done with #20.
 
 ### 22. `wifi_signal` + `wifi_strength` + `uptime` + `debug` repeated in every PROD file
 
@@ -346,6 +348,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Same — `set_diagnostic_sensors.yaml` package.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — done with #20.
 
 ### 23. `value_mqtt_subscribe.yaml` block of 9 sensors duplicated across `esp32-05` and `esp32-35`
 

@@ -50,6 +50,7 @@
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20260906, Moved I2C bus_a SCL from GPIO20 to GPIO47 to free the native USB-Serial-JTAG pin for future use
 # FLUX, 20261213, Flashed on ESPHome 2026.11.3: boot log buffer + MQTT replay from the shared includes (min_version 2026.11.0 from board default), fast_connect off; version bumped
+# FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -120,6 +121,7 @@ substitutions:
 # # # <<: !include {file: ../i2s/voice_assistant_speaker.yaml, vars: {mic_id: "mic", speaker_id: "spk"}}
 
 packages:
+  diagnostics: !include {file: ../includes/set_diagnostics_with_uptime_wifi.yaml, vars: {debug_sensor: debug_with_psram}}
   # I2S Media Player (!cannot be used with "I2S Sound Level Meter" below)
   mp: !include {file: ../i2s/set_i2s_media_player.yaml, vars: {dout_mode: mono, dout_pin: "GPIO16", out_ws_pin: "GPIO18", out_sck_pin: "GPIO17", din_channel: "left", din_pin: "GPIO15", in_ws_pin: "GPIO38", in_sck_pin: "GPIO39"}}
 
@@ -146,14 +148,6 @@ packages:
   # creative: !include {file: ../buttons/set_creative_ir_remote.yaml, vars: {receiver: "CR"}}
 
 text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
-
   # Sun component
   - !include ../sensors/text_sun_sunrise.yaml
   - !include ../sensors/text_sun_sunset.yaml
@@ -171,14 +165,9 @@ binary_sensor:
 
 sensor:
   - !include ../sensors/temp_internal.yaml #! requires "4.4.4" framework version - use latest as framework_version
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
 
   # DEBUG component
   # - !include ../sensors/debug.yaml
-  - !include ../sensors/debug_with_psram.yaml
 
   # Sun component
   - !include ../sensors/sun_elevation.yaml
@@ -200,11 +189,8 @@ sensor:
   # - !include {file: ../sensors/tvoc_eco2_ens160.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x53"}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   # for _dev.yaml scripts include additional buttons
-  - !include {file: ../buttons/factory_reset_button.yaml}
   - !include {file: ../buttons/shutdown_button.yaml}
 
   # Scan Wifi button (require wifi_info text sensor to be present to display results)

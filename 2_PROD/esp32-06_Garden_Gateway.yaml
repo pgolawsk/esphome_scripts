@@ -20,6 +20,7 @@
 # FLUX, 20260513, Removed minimum_chip_revision substitution; default "1.0" now provided by board_esp32.yaml Jinja (BACKLOG #29)
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # FLUX, 20261213, ESPHome 2026.11.3: removed esphome_min_version pin, sram1_as_iram: false, Wi-Fi output_power 10dB via inline package (KI-2 brownout fallback)
+# FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -72,6 +73,7 @@ substitutions:
 # <<: !include {file: ../interfaces/ir_transmitter.yaml, vars: {gpio: "GPIO4", rmt_channel: 0}} # for ESP32c3 can be 0-1, for ESP32 can be 0-7, for ESP32s2 0-3, for ESP32s3 0-3
 
 packages:
+  diagnostics: !include ../includes/set_diagnostics_with_uptime_wifi.yaml
 # Load the base door cover template here
   gateway_base: !include {file: ../covers/set_door_cover.yaml, vars: {ix: "", mdi_icon: "gate", device_class: "gate", open_duration: "21s", close_duration: "21s"}}
   #! KI-2: lower Wi-Fi TX power (default ~20 dB) against the brownout seen after OTA on 2026-12-13
@@ -80,14 +82,6 @@ packages:
       output_power: 10dB
 
 text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
-
   # Sun component
   - !include ../sensors/text_sun_sunrise.yaml
   - !include ../sensors/text_sun_sunset.yaml
@@ -115,13 +109,6 @@ binary_sensor:
 
 sensor:
   - !include ../sensors/temp_internal.yaml
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
-
-  # DEBUG component
-  - !include ../sensors/debug.yaml
 
   # Sun component
   - !include ../sensors/sun_elevation.yaml
@@ -143,11 +130,8 @@ sensor:
   # - !include {file: ../sensors/lux_bh1750.yaml, vars: {ix: "G", bus_id: "bus_a", address: "0x23", updates: 3s}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   # for _dev.yaml scripts include additional buttons
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
-  - !include {file: ../buttons/factory_reset_button.yaml}
   - !include {file: ../buttons/shutdown_button.yaml}
 
   # Scan Wifi button (require wifi_info text sensor to be present to display results)

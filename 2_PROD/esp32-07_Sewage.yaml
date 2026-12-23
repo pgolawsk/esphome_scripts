@@ -14,6 +14,7 @@
 # FLUX, 20261219, SHT30 one-point calibration vs GZAIR PT02 (24.7 C / 44.6 %, side by side, 14:37): 0x44 T +0.7 RH -10.5, 0x45 T +0.8 RH -25.6
 # FLUX, 20261221, mounted at the final place; Haba Blower Minutes is now the full 32-bit counter (set_haba_rs485.yaml)
 # FLUX, 20261222, promoted from 1_UAT to 2_PROD after a day without reboots; mqtt_location test changed to outside (topics outside/sewage/*)
+# FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -49,6 +50,7 @@ substitutions:
 <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO21", scl: "GPIO20"}}
 
 packages:
+  diagnostics: !include ../includes/set_diagnostics_with_uptime_wifi.yaml
   # Haba sewage treatment plant controller, RECEIVE-ONLY. Module TXD on GPIO3; module RXD tied to 3.3V (NOT an ESP pin)
   haba: !include {file: ../sensors/set_haba_rs485.yaml, vars: {ix: "", uart_id: "uart_rs485", rx_pin: "GPIO3"}}
 
@@ -59,29 +61,13 @@ packages:
         advanced:
           flash_chip: generic
 
-text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
-
 binary_sensor:
   # HA Connected
   - !include ../sensors/binary_ha_connected.yaml
 
 sensor:
   - !include ../sensors/temp_internal.yaml  # die temperature, kept to compare with the SHT30 (sniffer fit 2026-11-29)
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
   - !include ../sensors/wifi_channel.yaml
-
-  # DEBUG component
-  - !include ../sensors/debug.yaml
 
   # Temperature and Humidity: SHT30 0x44 (ADDR to GND); stage 1 in the outdoor box, stage 2 moves it to the tank (heater off, review condensation after the first frosty weeks)
   - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44", temp_offset: 0.7, hum_offset: -10.5}}
@@ -96,10 +82,7 @@ sensor:
   # - !include {file: ../sensors/percentage_distance.yaml, vars: {ix: "", thing: "Sewage", full_distance: "0.30", empty_distance: "1.50", updates: "60s"}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
-  - !include {file: ../buttons/factory_reset_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   - !include {file: ../buttons/shutdown_button.yaml}
 
 light:

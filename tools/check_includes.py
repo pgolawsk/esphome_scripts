@@ -71,7 +71,8 @@ def check_file(filepath: Path, repo_root: Path) -> list[str]:
             for regex in (RE_SIMPLE, RE_WRAPPED):
                 for m in regex.finditer(line):
                     inc = m.group(1).strip(" \"'")
-                    if not inc:
+                    # `${var}` paths are known only to ESPHome (`esphome config`)
+                    if not inc or "${" in inc:
                         continue
                     full = (base / inc).resolve()
                     if not full.exists():

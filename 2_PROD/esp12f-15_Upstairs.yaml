@@ -43,6 +43,7 @@
 # FLUX, 20261121, Flashed on ESPHome 2026.11.0: set esphome_min_version 2026.11.0 (shared logger/mqtt includes now use the boot log buffer, 2026.11.0+); version bumped
 # FLUX, 20261213, fast_connect off (attic AP roaming: the saved BSSID kept the device on a weaker AP after restarts); version bumped
 # Pawelo, 20261222, added WOL button for computer1 (name and mac in secrets.yaml)
+# FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -82,15 +83,11 @@ substitutions:
 # <<: !include {file: ../interfaces/rtttl.yaml, vars: {ix: ""}}
 <<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO4", scl: "GPIO5"}}
 
-text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-  # - !include ../sensors/text_firmware.yaml
+packages:
+  diagnostics: !include ../includes/set_diagnostics_with_uptime_wifi.yaml
 
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
+text_sensor:
+  # - !include ../sensors/text_firmware.yaml
 
   # # Sun component
   # - !include ../sensors/text_sun_sunrise.yaml
@@ -103,14 +100,6 @@ binary_sensor:
   - !include ../sensors/binary_ha_connected.yaml
 
 sensor:
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
-
-  # DEBUG component
-  - !include ../sensors/debug.yaml
-
   # # Sun component
   # - !include ../sensors/sun_elevation.yaml
   # - !include ../sensors/sun_azimuth.yaml
@@ -119,10 +108,7 @@ sensor:
   - !include {file: ../sensors/temp_hum_press_bme280.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x76", temp_offset: -2.1, hum_offset: +9.2, pressure_offset: 9.5}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
-  - !include {file: ../buttons/factory_reset_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   # - !include {file: ../buttons/shutdown_button.yaml}
 
   # Scan Wifi button (require wifi_info text sensor to be present to display results)
