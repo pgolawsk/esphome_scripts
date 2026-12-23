@@ -49,13 +49,14 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-14 | 2026.11.3 | esp12f-26f Bedroom flat + `sensors/wifi_channel.yaml` (hash 0xcd2c48a4) | as above | 39 332 B (48.0%) | 560 124 B (53.6%) | **flashed OTA 23:17**; RAM +112 B, flash +488 B for the channel sensor |
 | 2026-12-21 | 2026.11.3 | esp32-39 Attic | temporary build, not in the repo: `output_power: 10dB`, `fast_connect: false`; boot buffer 2 kB | 54 432 B (30.1%) | 1 069 935 B (58.3%) | Flashed over OTA from safe mode. Runtime right after boot, sensors disconnected: heap free 228 512 B, max block 110 592 B |
 | 2026-12-23 | **2026.12.2** | esp12f-10 Office | config as in the repo | 37 856 B (46.2%) | 547 680 B (52.4%) | compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-10 Office | essentials set + `wifi_channel.yaml` | 37 968 B (46.3%) | 548 184 B (52.5%) | +112 B RAM vs the row above; compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-11 Entrance_Entry | config as in the repo | 37 988 B (46.4%) | 543 084 B (52.0%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-15 Upstairs | config as in the repo | 38 124 B (46.5%) | 508 244 B (48.7%) | **flashed OTA (PROD)** 19:24 |
 | 2026-12-23 | **2026.12.2** | esp12f-21 Underfloor | config as in the repo | 37 484 B (45.8%) | 540 732 B (51.8%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow | config as in the repo | 38 388 B (46.9%) | 542 700 B (52.0%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | `0_DEV/esp12f_dev.yaml` | config as in the repo | 40 820 B (49.8%) | 575 144 B (55.1%) | compile only, **not flashed** |
 | 2026-12-23 | 2026.12.2 | esp12f-10 Office | + full `set_diagnostics.yaml` (trial, not in the repo config) | 39 244 B (47.9%) | 558 988 B (53.5%) | +1 388 B RAM vs the row above for this device; compile only, **not flashed** |
-| 2026-12-23 | 2026.12.2 | esp12f-11 Entrance_Entry | + full `set_diagnostics.yaml` (trial, not in the repo config) | 40 012 B (48.8%) | 557 148 B (53.3%) | +2 024 B RAM vs the row above for this device; compile only, **not flashed** |
+| 2026-12-23 | 2026.12.2 | esp12f-11 Entrance_Entry | + full `set_diagnostics.yaml` (trial without WiFi Channel; the flashed build has it, see Runtime heap) | 40 012 B (48.8%) | 557 148 B (53.3%) | +2 024 B RAM vs the row above for this device; compile only, **not flashed** |
 | 2026-12-23 | 2026.12.2 | esp12f-21 Underfloor | + full `set_diagnostics.yaml` | 39 496 B (48.2%) | 554 848 B (53.1%) | +2 012 B RAM vs the row above for this device; **flashed OTA (PROD)** 19:30 |
 | 2026-12-23 | 2026.12.2 | esp12f-25 AquariumWindow | + full `set_diagnostics.yaml` | 39 752 B (48.5%) | 554 640 B (53.1%) | +1 364 B RAM vs the row above for this device; **flashed OTA (PROD)** 19:41 |
 
@@ -69,7 +70,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | esp12f-21 | 32 976 B | 29 552 B | 24 944 B | 3 385 B |
 | esp12f-25 | 31 528 B | 18 088 B | 6 880 B | 3 941 B |
 
-`/metrics` grows by about 250 B (only WiFi Strength is not internal), to about 4.2 kB at most. ESPAsyncWebServer holds the whole response in one buffer and cuts it off silently if it cannot grow. By this estimate about 30 kB of heap stays free. **Decision (Pawelo, 2026-12-23): -21 and -25 get the full set with the flash to 2026.12.2 and are watched for a day; -10 and -11 stay on `set_diagnostics_essentials.yaml` for now, -10 goes last.** -25 needs the closest look: smallest margin before the flash (short dips left a 7–10 kB block), and `wifi_strength` was disabled there on 2025-01-15 because `/metrics` was cut off. If that comes back, return it to essentials and list `text_wifi_info.yaml` (`ssid_internal: "false"`) and `uptime.yaml` in the device file again.
+`/metrics` grows by about 250 B (only WiFi Strength is not internal), to about 4.2 kB at most. Later the same evening `wifi_channel.yaml` joined the full set: another ~220 B on `/metrics` and 112 B of static RAM; -11 has it, -15/-21/-25 get it at their next flash. ESPAsyncWebServer holds the whole response in one buffer and cuts it off silently if it cannot grow. By this estimate about 30 kB of heap stays free. **Decision (Pawelo, 2026-12-23): -11, -21 and -25 get the full set with the flash to 2026.12.2 and are watched for a day; -10 stays on `set_diagnostics_essentials.yaml` for now and goes last.** -25 needs the closest look: smallest margin before the flash (short dips left a 7–10 kB block), and `wifi_strength` was disabled there on 2025-01-15 because `/metrics` was cut off. If that comes back, return it to essentials and list `text_wifi_info.yaml` (`ssid_internal: "false"`) and `uptime.yaml` in the device file again.
 
 ESP8266 pattern on 11.0: static RAM drops about 2–3 percentage points (≈ 1.6–2.4 kB) on every device; flash is flat to +0.3 pt. Consistent with the changelog's ESP8266 RAM reduction.
 
@@ -185,6 +186,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-23 | **2026.12.2** | esp12f-21 Underfloor, full diagnostics, **flashed OTA (PROD)** 19:30 | 1–11 min, 40 samples | 32 544–32 744 B | 28 536 B | `/metrics` 3 687 B / 27 series, always complete; no [W]/[E]; RSSI −51…−54 |
 | 2026-12-23 | 2026.11.3 | esp12f-25 AquariumWindow (before flash) | since 2026-12-13 firmware | 31 936 B | 18 088 B | fragmentation 32 %; `/metrics` 3 941 B / 30 series; RSSI −79 |
 | 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow, full diagnostics, **flashed OTA (PROD)** 19:41 | 1–11 min, 40 samples | 29 168–32 328 B | 26 936–28 472 B | fragmentation 3 %; `/metrics` 4 193 B / 32 series, always complete (31 until the first light reading: in full darkness TCS3472 gives NaN, which the filter drops); RSSI −77 |
+| 2026-12-23 | 2026.11.3 | esp12f-11 Entrance_Entry (before flash) | since 2026-12-13 firmware | 32 488 B | 26 888 B | `/metrics` 3 816 B / 31 series; RSSI −43 |
+| 2026-12-23 | **2026.12.2** | esp12f-11 Entrance_Entry, full diagnostics + WiFi Channel, **flashed OTA (PROD)** 20:11 | 1–11 min, 40 samples, web UI open from ~20:14 | 28 432–31 864 B | 23 528–27 952 B | `/metrics` 4 355 B / 35 series, always complete; static RAM 40 128 B (49.0%), flash 557 648 B (53.4%); no [W]/[E]; RSSI −44 |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

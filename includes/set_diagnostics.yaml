@@ -1,11 +1,12 @@
 ---
-#* Diagnostics package, full set (default): set_diagnostics_essentials.yaml plus uptime, boot time, Wi-Fi details and Wi-Fi strength in %
+#* Diagnostics package, full set (default): set_diagnostics_essentials.yaml plus uptime, boot time, Wi-Fi details, Wi-Fi strength in % and Wi-Fi channel
 #* Include under `packages:`; use set_diagnostics_essentials.yaml instead, not next to it, on boards short of RAM
 #! needs interfaces/debug.yaml in the device file (the update interval differs per device)
 #? vars (optional): debug_sensor - see set_diagnostics_essentials.yaml; ssid_internal - "false" shows SSID/BSSID in HA and /metrics
-#? on /metrics only WiFi Strength is added (~250 B): the other added entities are internal and prometheus.yaml has include_internal: false
+#? on /metrics only WiFi Strength and WiFi Channel are added (~250 B each): the other added entities are internal and prometheus.yaml has include_internal: false
 # FLUX, 20261223, created from the blocks repeated in the ESP32 files and Upstairs in 2_PROD (BACKLOG #21, #22)
 # FLUX, 20261223, renamed from set_diagnostics_with_uptime_wifi.yaml; now the default set
+# FLUX, 20261223, added wifi_channel.yaml
 
 packages:
   diagnostics_essentials: !include set_diagnostics_essentials.yaml
@@ -19,3 +20,4 @@ sensor:
   - !include ../sensors/uptime.yaml
   - !include ../sensors/uptime_boot.yaml
   - !include ../sensors/wifi_strength.yaml
+  - !include ../sensors/wifi_channel.yaml
