@@ -83,7 +83,7 @@ PKA-side pipeline notes are kept in the user's external PKA directory (outside t
 1. **Case-mismatch `!include` references** — works on macOS (case-insensitive APFS), fails on Linux/CI/Docker. Always preserve exact filename case.
 2. **Override-by-order silent breakage** — multiple `<<: !include` at root: first key wins, not last. Override include must come *before* the board include. (See `AGENTS.md` § YAML Override Mechanism.)
 3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default 2026.11.0, because the shared logger/mqtt includes need it; only `board_esp32__water_pump.yaml` keeps 2026.4.0 for the pinned 5.3 Pump); a new board file must do the same or the pin is silently ignored.
-4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `fast_connect: true`, `reboot_timeout: 45min`; consider BSSID lock (`wifi__bssid.yaml`) when SSID roams.
+4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `fast_connect: true`, `reboot_timeout: 45min`; a BSSID lock example is in `deprecated/wifi__bssid.yaml`.
 5. **MQTT keepalive too low** — set `keepalive: 60s`; `reboot_timeout: 0s` so a broker outage doesn't reboot the device.
 6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (no `sorting_groups`; `web_server_version` 2, or the deprecated 1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
 7. **Sharing I2S buses** — I2S audio + I2S sound level meter cannot coexist on one device. Pick one path.
@@ -161,7 +161,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 
 ### Includes (`includes/`) — base components
 
-- WiFi: `wifi.yaml` (default single SSID), `wifi_main.yaml`, `wifi_outside.yaml`, `wifi_multi.yaml`, `wifi__bssid.yaml`. Override before the board include.
+- WiFi: `wifi.yaml` (default single SSID), `wifi_main.yaml`, `wifi_outside.yaml`. Override before the board include.
 - MQTT: `mqtt.yaml` (no RTTTL), `mqtt_with_rtttl.yaml` (adds `on_message:` for `play_rtttl`). Both replay the logger boot buffer in `on_connect` (`delay: 3s` + `uptime_ms` marker + `logger.replay_boot_logs:`; the delay is required).
 - API: `api.yaml`, `api_services.yaml`, `api_services__water.yaml`.
 - Logger: `logger.yaml` — Jinja defaults `level=INFO`, `baud_rate=0`, `boot_buffer=2kB` (boot log buffer, replayed via mqtt `on_connect`; ESPHome 2026.11.0+); override per-device with `<<: !include {file: ../includes/logger.yaml, vars: {level: DEBUG, baud_rate: 115200}}`.

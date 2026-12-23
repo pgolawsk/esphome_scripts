@@ -239,6 +239,7 @@ Recommend (a) for consistency with current style + add to upgrade SOP a check th
 **Suggested fix:** Audit-recommended P2-4 — touch every PROD file in one mechanical sweep, plus remove `<<: !include wifi.yaml` etc. from board files. Big change but mechanical. Defer until a maintenance pass already touches every PROD file.
 **Effort:** L
 **Severity:** Minor (cross-ref to prior audit P2-4)
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo: it would rebuild the whole repo, and override-by-order works and is documented in `AGENTS.md`. Reopen as part of a planned rebuild. Note: ESPHome (seen on 2026.11.3 and 2026.12.2) prints a warning for every key dropped this way and recommends `packages:`; it is only a warning today.
 
 ### 13. Override-by-order used for `time_sntp_with_sun.yaml` in 6 PROD files
 
@@ -247,6 +248,7 @@ Recommend (a) for consistency with current style + add to upgrade SOP a check th
 **Suggested fix:** Promote to `packages: { time: !include ../includes/time_sntp_with_sun.yaml }` and remove `<<: !include time_sntp.yaml` from board files. Or consolidate to one `time.yaml` driven by a substitution `${time_extras: empty|sun}` (similar to mqtt_with_rtttl).
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo: it would rebuild the whole repo, and override-by-order works and is documented in `AGENTS.md`. Reopen as part of a planned rebuild.
 
 ### 14. Override-by-order used for `mqtt_with_rtttl.yaml` in 7 PROD files
 
@@ -255,6 +257,7 @@ Recommend (a) for consistency with current style + add to upgrade SOP a check th
 **Suggested fix:** Single `mqtt.yaml` driven by substitution `${mqtt_extras: empty|rtttl}` would remove this whole override chain and leave only one mqtt include.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo: it would rebuild the whole repo, and override-by-order works and is documented in `AGENTS.md`. Reopen as part of a planned rebuild.
 
 ### 15. Override-by-order used for `logger_level.yaml` in 2 PROD files
 
@@ -272,6 +275,7 @@ Recommend (a) for consistency with current style + add to upgrade SOP a check th
 **Suggested fix:** Either move to `packages:`, or merge `api.yaml` and `api_services.yaml` into one `api.yaml` driven by substitution `${api_services: empty|generic|water}`.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo: it would rebuild the whole repo, and override-by-order works and is documented in `AGENTS.md`. Reopen as part of a planned rebuild.
 
 ### 17. Override-by-order used for `qr_guestwifi.yaml` and `globals_display_cycle.yaml` in 2 PROD files
 
@@ -463,6 +467,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Move stale ones to `deprecated/`. Cross-ref P2-2 in prior audit.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — `wifi_multi.yaml` and `wifi__bssid.yaml` moved to `deprecated/` (no active users). `wifi_main.yaml` and `wifi_outside.yaml` stay as documented alternatives.
 
 ### 34. `wifi_main.yaml` and `wifi.yaml` differ only in: (a) `reboot_timeout`, (b) ssid secret name
 
@@ -471,6 +476,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Single `wifi.yaml` with substitutions for `${ssid_secret_name}`, `${password_secret_name}`, `${reboot_timeout}`.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, won't fix: `wifi_main.yaml` stays a separate small file (#33). A secret name cannot come from a substitution, so merging needs `vars:` in every caller and saves nothing.
 
 ### 35. `wifi_extended.yaml` and `wifi_extended2.yaml` — copies that comment in/out which `wifiN_*` block is active
 
@@ -487,6 +493,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Single `wifi.yaml` with optional `${bssid_secret: ""}` substitution and `${power_save_mode: ""}`. Empty default → no key emitted.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — `wifi__bssid.yaml` retired to `deprecated/` (#33).
 
 ### 37. Filename `wifi__bssid.yaml` has double underscore (typo-prone)
 
@@ -526,6 +533,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Single `api.yaml` driven by `${api_services: empty|generic|water}` substitution that toggles which include packages get pulled in. Or `packages: { api_water: !include api_services__water.yaml }` and similar.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo: it would rebuild the whole repo, and override-by-order works and is documented in `AGENTS.md`. Reopen as part of a planned rebuild.
 
 ### 41. `api_password` is defined in `secrets.yaml:27` and `secrets_example.yaml:25` but only commented out in `api.yaml:8` and `api_services.yaml:12`
 
@@ -735,6 +743,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Pick one convention (e.g. `o_<name>` for outputs, `s_<name>` for switches, plain for sensors). Sweep.
 **Effort:** L
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, postponed by Pawelo together with #12: a rename across all PROD files.
 
 ### 62. `globals_water_totals_restore.yaml` defines `global_water_total_*` (with underscore); `board_esp32__water_pump.yaml` defines `global_watertotal_*` (no underscore)
 
