@@ -73,6 +73,7 @@
 # FLUX, 20261008, bumped version: water totals zero-overwrite guard (sensors/water_yf-b10.yaml), explicit global writes in set/add_total_water services, on_client_connected HA fallback via set_total_pulses
 # FLUX, 20261107, esphome_max_version pinned to 2026.5.3 (was commented out at 2026.2, a PR#4880 fram_pref limit retired 20260522); documentation pin, no functional change
 # FLUX, 20261212, Wi-Fi resilience (task-watchdog reboots on weak link): mqtt idf_send_async (publish off the main loop), wifi power_save_mode none, SSID/BSSID visible in HA
+# FLUX, 20261223, Removed retired commented-out external_components sources, documented the active one; comments only (BACKLOG #59)
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -333,13 +334,6 @@ switch:
   # RTTTL Play (passive_buzzer)
   - !include {file: ../switches/rtttl_play.yaml, vars: {ix: ""}}
 
-# # override section from includes - temp fix
-# external_components:
-# #  - source: github://pr#4847
-#     components: [ld2420]
-#     refresh: 0s
-# #  - source: github://nrandell/dallasng
-
 # Include fonts for display
 <<: !include ../fonts/fonts_weact_display.yaml
 
@@ -354,23 +348,9 @@ external_components:
   - source: ../esphome-overrides/esphome/components  # local override of esp32/preferences.h (un-final + virtual)
     components: [esp32]
     refresh: 0s
-  # - source: github://pr#4880
-  #   components: [fram, fram_pref]
-  - source: ../../esphome/esphome/components
-#  - source: github://pr#14119
+  - source: ../../esphome/esphome/components  # local clone with PR#14119 (nvm + fram_i2c, water totals in FRAM)
     components: [nvm, fram_i2c]
     refresh: 0s  # Always refresh from local source
-  # - source: github://nrandell/dallasng
-  # - source: github://pr#4579
-  #   components: [waveshare_epaper]
-  # - source: github://pr#6226
-  #   components: [waveshare_epaper]
-  # - source: github://pgolawsk/esphome@pr-6226-tweaks
-  #   components: [waveshare_epaper]
-  #   refresh: 5min
-  # - source: ../../esphome/esphome/components  # Adjust path to your local repo
-  #   components: [epaper_spi]
-  #   refresh: 0s  # Always refresh from local source
 
 spi:
   id: spi_v

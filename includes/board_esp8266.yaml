@@ -25,6 +25,7 @@
 # FLUX, 20261107, moved build_flags from esphome->platformio_options to esphome->build_flags (deprecated since 2026.10.0, removed in 2026.12.0); flag list unchanged, MMU defines verified identical in build.ninja
 # FLUX, 20261108, disabled -DPIO_FRAMEWORK_ARDUINO_MMU_CACHE16_IRAM32_SECHEAP_NOTSHARED: no gain (secondary heap not enabled), under load on esp12f-29 /metrics cut earlier and max heap block 27% smaller (see upgrade/ESPHOME_2026.10.0.md)
 # FLUX, 20261121, Raised min_version default to 2026.11.0: shared logger/mqtt includes use the boot log buffer (boot_log_buffer_size, logger.replay_boot_logs, 2026.11.0+); device esphome_min_version still overrides
+# FLUX, 20261223, Added a note why there is no flash_size substitution (BACKLOG #30)
 
 esphome:
   name: $devicename
@@ -57,6 +58,7 @@ esphome:
 #     refresh: 1h
 
 esp8266:
+  #? no flash_size here (unlike the ESP32 boards): ESPHome derives it from the board id
   board: ${board | default("esp12e")}  # like: esp12e, esp01_1m, full list here https://registry.platformio.org/platforms/platformio/espressif8266/boards
   restore_from_flash: ${restore_from_flash | default(false)}
   early_pin_init: false

@@ -29,6 +29,7 @@
 # FLUX, 20261121, Raised min_version default to 2026.11.0: shared logger/mqtt includes use the boot log buffer (boot_log_buffer_size, logger.replay_boot_logs, 2026.11.0+); device esphome_min_version still overrides
 # FLUX, 20261213, sram1_as_iram via Jinja `|default(true)` so a device can set `sram1_as_iram: false` (esp32-05, KI-2 workaround)
 # FLUX, 20261213, example comment for sram1_as_iram updated: KI-2 root cause was brownout, not this option
+# FLUX, 20261223, Removed the "OLD notation" comment line (BACKLOG #49)
 
 # ! those values are examples, not used in this file, need to be declared outside of this file
 # substitutions:
@@ -47,7 +48,6 @@ esphome:
   area: $room
   min_version: ${esphome_min_version | default("2026.11.0")}
   comment: $room ESP32${board_variant | default("")} with $devices
-#  platform: ESP8266   # OLD notation
   project:
     name: ${project_name | default("pgolawsk.esp_home")}
     version: $version
