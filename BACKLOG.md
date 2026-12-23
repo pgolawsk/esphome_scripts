@@ -831,11 +831,12 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 
 ### 74. `secrets.yaml` contains plaintext Tuya `local_key` values
 
-**Where:** `secrets.yaml:43-49` — `pss-201 ... C^KORx8;T6(Oxf^;`, `pss-202 ... V>M*)^Dz};FfsA4&`, etc. These are Tuya device local_key values and the comment says "configuration as per [YouTube tutorial]".
+**Where:** `secrets.yaml:43-49` — `pss-201 <removed>`, `pss-202 <removed>`, etc. These are Tuya device local_key values and the comment says "configuration as per [YouTube tutorial]".
 **What:** Plaintext secrets in `secrets.yaml`. File is gitignored, so risk is local-only (someone with shell access).
 **Suggested fix:** As-is is fine for gitignored secrets. If the file ever becomes unmistakenly tracked (item 75), this is critical.
 **Effort:** N/A
-**Severity:** Cosmetic (current state OK)
+**Severity:** Important
+**Progress 2026-12-23 (FLUX):** entry shortened. Open action for Pawelo: issue new `local_key` values for `pss-201` and `pss-202` (re-pair in the Tuya app) and update `secrets.yaml`. Closes when he confirms.
 
 ### 75. `gitleaks` and `ggshield` are in pre-commit but `detect-private-key` is the only `pre-commit-hooks` secret-detection
 
