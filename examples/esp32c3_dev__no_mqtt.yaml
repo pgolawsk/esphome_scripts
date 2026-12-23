@@ -2,6 +2,7 @@
 #* ESP32c3 sensor board with no mqtt
 # Pawelo, 20241116, created as 'esphome config esp32c3_dev.yaml' command
 # Pawelo, 20241122, enabled DEBUG mode for logs
+# FLUX, 20261223, Sequence indentation made consistent, whitespace only (BACKLOG #68)
 #
 #! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -72,9 +73,9 @@ wifi:
     # - ssid: !secret wifi_outside_ssid
     #   password: !secret wifi_outside_password
     #   hidden: true
-    - ssid: !secret wifi3_ssid
-      password: !secret wifi3_password
-      hidden: true
+  - ssid: !secret wifi3_ssid
+    password: !secret wifi3_password
+    hidden: true
   domain: ""
   fast_connect: true
   reboot_timeout: 15min
@@ -271,24 +272,24 @@ sensor:
   update_interval: $updates
   on_raw_value:
     then:
-      - text_sensor.template.publish:
-          id: uptime_human
-          state: !lambda |-
-            int seconds = round(id(uptime_sensor).get_raw_state());
-            int days = seconds / (24 * 3600);
-            seconds = seconds % (24 * 3600);
-            int hours = seconds / 3600;
-            seconds = seconds % 3600;
-            int minutes = seconds /  60;
-            seconds = seconds % 60;
-            return (
-              (days ? String(days) + "d " : "") +
-              (hours ? String(hours) + "h " : "") +
-              (minutes ? String(minutes) + "m " : "") +
-              (String(seconds) + "s")
-            ).c_str();
+    - text_sensor.template.publish:
+        id: uptime_human
+        state: !lambda |-
+          int seconds = round(id(uptime_sensor).get_raw_state());
+          int days = seconds / (24 * 3600);
+          seconds = seconds % (24 * 3600);
+          int hours = seconds / 3600;
+          seconds = seconds % 3600;
+          int minutes = seconds /  60;
+          seconds = seconds % 60;
+          return (
+            (days ? String(days) + "d " : "") +
+            (hours ? String(hours) + "h " : "") +
+            (minutes ? String(minutes) + "m " : "") +
+            (String(seconds) + "s")
+          ).c_str();
   filters:
-    - lambda: return x / 60;
+  - lambda: return x / 60;
   unit_of_measurement: "min"
 
 - platform: wifi_signal

@@ -3,6 +3,7 @@
 # Pawelo, 20221127, created as new based on https://diyi0t.com/active-passive-buzzer-arduino-esp8266-esp32/
 # Pawelo, 20221215, added beep 3 times shortly, based on: https://help.konnected.io/support/solutions/articles/32000030295-esphome-binary-sensors-switches-sensor-configuration
 # Pawelo, 20221223, passive buzzer good example: https://community.home-assistant.io/t/esphome-and-passive-buzzer-continuous-beep-sound/477046/2
+# FLUX, 20261223, Sequence indentation made consistent, whitespace only (BACKLOG #68)
 
 # need active buzzer 9032, diode 1N4001, transistor BC848 and resistor 220Ohm (?)
 output:
@@ -19,8 +20,8 @@ light:
     output: buz
     state_topic: $devicename/buzzer
     on_turn_on:
-    - delay: 750ms
-    - light.turn_off: buzzer
+      - delay: 750ms
+      - light.turn_off: buzzer
 
 # switch:
 #     - platform: template

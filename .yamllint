@@ -2,10 +2,8 @@ extends: default
 rules:
   line-length: disable
   key-duplicates: disable
-  truthy:
-    check-keys: false
   indentation:
-    indent-sequences: whatever
+    indent-sequences: consistent
   # Allow `!include { file: ..., vars: { ... } }` and `vars: { }` per AGENTS.md "Include Patterns"
   braces:
     max-spaces-inside: 1

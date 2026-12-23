@@ -55,6 +55,21 @@ repos:
         types: [yaml]
         exclude: ^(deprecated/|.*/\.esphome/|.*/build/)
 
+      - id: single-board
+        name: no device file pulls in two board_*.yaml includes
+        entry: tools/check_single_board.py
+        language: python
+        types: [yaml]
+        pass_filenames: false
+
+      - id: duplicate-keys
+        name: no plain duplicate keys in a mapping (`<<:` exempt)
+        entry: tools/check_duplicate_keys.py
+        language: python
+        additional_dependencies: [pyyaml]
+        types: [yaml]
+        exclude: ^(deprecated/|.*/\.esphome/|.*/build/)
+
       - id: yaml-shape
         name: device files in 0_DEV/1_UAT/2_PROD should pull a board include
         entry: tools/check_yaml_shape.py

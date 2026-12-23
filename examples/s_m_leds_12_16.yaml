@@ -2,6 +2,7 @@
 #* Status LED on GPIO16
 # Pawelo, 20221130, created as new based on https://community.home-assistant.io/t/esphome-and-simple-led/115027
 # Pawelo, 20221131, switched to 3s of light
+# FLUX, 20261223, Sequence indentation made consistent, whitespace only (BACKLOG #68)
 
 output:
   - platform: gpio
@@ -22,8 +23,8 @@ light:
     output: s_led
     state_topic: $devicename/led
     on_turn_on:
-    - delay: 3s
-    - light.turn_off: status_led
+      - delay: 3s
+      - light.turn_off: status_led
 
   - platform: binary
     name: "$room Measurement LED"

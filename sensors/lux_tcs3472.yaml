@@ -8,6 +8,7 @@
 # Pawelo, 20230929, added filters based on https://github.com/esphome/issues/issues/3575
 # Pawelo, 20250405, filter out NaN values
 # Pawelo, 20250418, copy of lux_color_tcs3472.yaml with disabled all color sensors (minimum version)
+# FLUX, 20261223, Sequence indentation made consistent, whitespace only (BACKLOG #68)
 
 platform: tcs34725
 illuminance:
@@ -28,8 +29,8 @@ illuminance:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 # red_channel:
 #   name: "$room Channel Red"
 #   id: red

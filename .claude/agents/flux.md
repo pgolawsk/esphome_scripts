@@ -215,8 +215,8 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 
 ### Pre-commit & lint setup
 
-- `.yamllint`: `extends: default`, `line-length: disable`, `key-duplicates: disable` (intentional — the override-by-order pattern needs duplicate `<<:` keys), `truthy.check-keys: false`, `indentation.indent-sequences: whatever`.
-- `.pre-commit-config.yaml`: `check-yaml --unsafe` (intentional — `!secret`, `!include`, `!lambda` custom tags), trailing-whitespace, end-of-file-fixer, large-file (5 MB), merge-conflict, case-conflict, `detect-private-key` (secret layer), executables-have-shebangs, shebang-scripts-are-executable; yamllint; `ggshield secret scan`; `gitleaks`; local hooks `yaml-include-resolve`, `yaml-merge-syntax`, `yaml-shape`.
+- `.yamllint`: `extends: default`, `line-length: disable`, `key-duplicates: disable` (intentional — the override-by-order pattern needs duplicate `<<:` keys), `indentation.indent-sequences: consistent` (consistent within a file).
+- `.pre-commit-config.yaml`: `check-yaml --unsafe` (intentional — `!secret`, `!include`, `!lambda` custom tags), trailing-whitespace, end-of-file-fixer, large-file (5 MB), merge-conflict, case-conflict, `detect-private-key` (secret layer), executables-have-shebangs, shebang-scripts-are-executable; yamllint; `ggshield secret scan`; `gitleaks`; local hooks `yaml-include-resolve`, `yaml-merge-syntax`, `yaml-shape`, `no-inline-components`, `single-board`, `duplicate-keys`.
 - `.gitignore`: `secrets.yaml`, `.venv`, `.esphome/`, `*.bin`, `__pycache__`, IDE/OS artefacts.
 
 ---

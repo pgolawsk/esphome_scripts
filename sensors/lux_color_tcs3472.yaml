@@ -7,6 +7,7 @@
 # Pawelo, 20230728, set integration time to auto to get rid of another warning message "[W][tcs34725:162]: No light detected on red channel, switch to auto gain or adjust timing, values will be unreliable"
 # Pawelo, 20230929, added filters based on https://github.com/esphome/issues/issues/3575
 # Pawelo, 20250405, filter out NaN values
+# FLUX, 20261223, Sequence indentation made consistent, whitespace only (BACKLOG #68)
 
 platform: tcs34725
 illuminance:
@@ -27,8 +28,8 @@ illuminance:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 red_channel:
   name: "$room Channel Red"
   id: red
@@ -48,8 +49,8 @@ red_channel:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 green_channel:
   name: "$room Channel Green"
   id: green
@@ -67,8 +68,8 @@ green_channel:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 blue_channel:
   name: "$room Channel Blue"
   id: blue
@@ -86,8 +87,8 @@ blue_channel:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 clear_channel:
   name: "$room Channel Clear"
   id: clear
@@ -105,8 +106,8 @@ clear_channel:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 color_temperature:
   name: "$room Color Temperature"
   id: color
@@ -124,8 +125,8 @@ color_temperature:
         send_every: 2
         send_first_at: 2
     - or:
-      - throttle: 10s
-      - delta: 0.5
+        - throttle: 10s
+        - delta: 0.5
 glass_attenuation_factor: 1.0
 # integration_time: 24ms
 i2c_id: ${bus_id}
