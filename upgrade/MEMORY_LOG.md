@@ -113,6 +113,7 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-22 | 2026.11.3 | esp32-07 Sewage **PROD** (`2_PROD/esp32-07_Sewage.yaml`) | promoted from UAT: `mqtt_location: outside` (hash 0x1872edd6) | 116 641 B (36.3%) | 1 196 869 B (65.2%) | **flashed OTA 09:28**; heap free 165 148 B, max block 114 688 B ~1 min after boot; RAM +0 B, flash +48 B; RSSI −58 dBm |
 | 2026-12-14 | 2026.11.3 | esp32-36f Salon flat + `sensors/wifi_channel.yaml` (hash 0x2855c5d1) | as above | 163 968 B (36.3%) | 1 259 776 B (68.7%) | **flashed OTA 23:18**; RAM +120 B, flash +534 B |
 | 2026-12-23 | **2026.12.2** | esp32-05 Shades_WinterGardenUpp | config as in the repo | 67 872 B (37.6%) | 1 326 523 B (72.3%) | compile only, **not flashed** |
+| 2026-12-23 | **2026.12.2** | esp32-05 Shades_WinterGardenUpp | 10 unused `mqtt_subscribe` sensors commented out (BACKLOG #23) | 66 816 B (37.0%) | 1 324 775 B (72.2%) | compile only, **not flashed**; −1 056 B RAM, −1 748 B flash vs the row above |
 | 2026-12-23 | **2026.12.2** | esp32-06 Garden_Gateway | config as in the repo | 58 060 B (32.1%) | 1 115 243 B (60.8%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp32-07 Sewage | config as in the repo | 116 270 B (36.2%) | 1 174 988 B (64.0%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | esp32-14 Salon | config as in the repo | 137 595 B (40.3%) | 1 304 695 B (33.2%) | compile only, **not flashed** |
