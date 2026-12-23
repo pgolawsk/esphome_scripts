@@ -14,7 +14,7 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 | Repo location | `~/dev/esphome_scripts` |
 | Total YAML files | 310+ |
 | Categories | 18 |
-| Production devices | 11 |
+| Production devices | 12 |
 | Development devices | 28 |
 | Reusable includes | 34 |
 | Sensor definitions | 80 |
@@ -28,15 +28,16 @@ Used as a baseline for tracking what the repo uses vs. what ESPHome adds or chan
 |------|---------|
 | Installed in `.venv` | **2026.11.3** (latest as of 2026-12-13) |
 | Last used to flash | **2026.11.3** (2026-12-13): esp12f-10/11/15/21/25; esp32-07 (2026-12-22); 2026.11.0: rigs esp12f-29 (now esp12f-26f), esp32-30; 2026.10.2: esp32-14, esp32-36; 2026.8.2: esp32-05, esp32-06; esp32-39: unknown (offline); esp32-35 Pump: pinned 2026.5.3 |
-| Min version pins in configs | 2025.6.3 – 2025.8.0 |
+| Min version | **2026.11.0** board default; per-device pins below |
 
-Version pins are defined via `esphome_min_version` substitution variable in select configs:
+Every `includes/board_*.yaml` sets `min_version` (default 2026.11.0, `board_esp32__water_pump.yaml` 2026.4.0). A device overrides it with the `esphome_min_version` substitution. 2 of 12 PROD configs do:
 
 | Config | Min version | Reason |
 |--------|-------------|--------|
-| `esp32-14_Salon.yaml` | 2025.8.0 | PSRAM execution support |
-| `esp32-06_Garden_Gateway.yaml` | 2025.6.3 | baseline |
-| `esp32-35_Pump_Garage.yaml` | 2025.6.3 | baseline |
+| `2_PROD/esp12f-15_Upstairs.yaml` | 2026.11.0 | same as the board default; can go at the next edit |
+| `2_PROD/esp32-35_Pump_Garage.yaml` | 2026.3.0 | device stays on 2026.5.3 (local FRAM override) |
+| `0_DEV/esp32-30_water_totals_test.yaml` | 2026.3.0 | test config for the Pump |
+| `0_DEV/esp32s3_dev.yaml` | 2025.2.0 | stale; the shared includes need 2026.11.0 |
 
 ---
 

@@ -219,6 +219,36 @@ Available substitution keys (see device YAML for the actual default values):
 
 Dual-room devices additionally expose `room2`, `mqtt_location2`, `mqtt_room2` for the secondary area.
 
+### Substitution or `vars:`?
+
+Includes read both with the same `${name}` syntax; what differs is where the value is set:
+
+- **Substitution** (device file, `substitutions:`) - one value for the whole device, read by many includes or changed with `-s`: `devicename`, `room`, `mqtt_room`, `updates`, `framework_type`, `fast_connect`
+- **`vars:`** (on the `!include`) - a value for that one instance: `ix`, `gpio`, `bus_id`, `address`, `inverted`, `restore`
+- Optional in either case: give it a default in the include, `${name | default(...)}`, so callers can leave it out. Pass booleans unquoted (`restore: false`)
+
+### I2C addresses used in this repo
+
+| Address | Device | Include |
+| --- | --- | --- |
+| `0x20` | PCF857x expander | `interfaces/i2c_pcf857x.yaml` |
+| `0x23` | BH1750 | `sensors/lux_bh1750.yaml` |
+| `0x27` | PCF8574 LCD | inline in `0_DEV/esp32_display_pcf8574.yaml` |
+| `0x29` | TCS3472, VL53L0X | `sensors/lux_color_tcs3472.yaml`, `sensors/lux_tcs3472.yaml`, `sensors/distance_vl53l0x.yaml` |
+| `0x38` | AHT2x | `sensors/temp_hum_aht2x.yaml` |
+| `0x39` | APDS9960 | `interfaces/i2c_apds9960.yaml` |
+| `0x40` | INA226, INA3221 | `sensors/current_power_voltage_ina226.yaml`, `sensors/current_power_voltage_ina3221.yaml` |
+| `0x44` (`0x45`) | SHT3x | `sensors/temp_hum_sht3x.yaml` |
+| `0x44` | SHT4x | `sensors/temp_hum_sht4x.yaml` |
+| `0x50` | FRAM MB85RC256 | `interfaces/nvm_fram_i2c__water_pump.yaml` |
+| `0x53` | LTR390, ENS160 | `sensors/lux_uv_ltr390.yaml`, `sensors/tvoc_eco2_ens160.yaml` |
+| `0x58` | SGP30 | `sensors/tvoc_eco2_sgp30.yaml` |
+| `0x62` | SCD40 | `sensors/temp_hum_co2_scd40.yaml` |
+| `0x76` (`0x77`) | BME280 | `sensors/temp_hum_press_bme280.yaml` |
+| `0x77` | BME680 / BME68x | `sensors/temp_hum_press_gas_bme680.yaml`, `interfaces/i2c_bme68x_bsec2.yaml` |
+
+Devices sharing an address cannot sit on the same bus unless one of them can be moved to another address.
+
 ## Repo description
 
 For the operational map (per-file update triggers, ECHO satellite relationships, full directory inventory) see [STRUCTURE.md](STRUCTURE.md). The summary below covers the directory layout only.

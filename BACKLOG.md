@@ -22,7 +22,7 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 ## Table of contents
 
 - [A. Filename casing & case-mismatch references](#a-filename-casing--case-mismatch-references) — items 1–4
-- [B. Real bugs (parse/runtime risk)](#b-real-bugs-parserruntime-risk) — items 5–7, 87–88
+- [B. Real bugs (parse/runtime risk)](#b-real-bugs-parserruntime-risk) — items 5–7, 87–91
 - [C. esphome_min_version drift & central source](#c-esphome_min_version-drift--central-source) — items 8–11 (CLIO minor 5–6)
 - [D. Override-by-order / packages migration debt](#d-override-by-order--packages-migration-debt) — items 12–17
 - [E. Per-device boilerplate duplication](#e-per-device-boilerplate-duplication) — items 18–23
@@ -81,6 +81,7 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 **Effort:** S
 **Severity:** Cosmetic
 **Status:** ❌ cancelled 2026-05-11 — **wontfix**: `.yml` is a deliberate marker for scripts that don't currently compile (excluded from the `find *.yaml` upgrade sweep in `esp_upgrade.sh`). Convention now documented in AGENTS.md § File Naming Conventions.
+**Status:** ✅ done 2026-12-23 — closed (cancelled 2026-05-11, see above; marker added so tools stop counting it as open).
 
 ---
 
@@ -160,6 +161,15 @@ Scope walked: `2_PROD/*.yaml` (all 11), representative `0_DEV/*.yaml`, `includes
 **Why fix:** These DEV files fail the upgrade compile sweep. Anyone who copies one gets a broken config.
 **Suggested fix (proposal, nothing applied):** either `restore_value: ${restore | default(false)}` in the include (one line, mirrors the Jinja default pattern), or pass `vars: {restore: false}` in each DEV file. Check the `lillygoT5` `psram` error separately.
 **Effort:** S
+**Severity:** Minor
+**Status:** ✅ done 2026-12-23 — `restore` got a Jinja default `false` in the include. The compile-sweep failures found next to it are fixed too: `esp12f_THI2lbd_SBar` (icon default in `lights/light_on_relay.yaml`), `esp32_cam` (psram enabled), `esp32_display_lillygoT5` (psram `octal` → `quad`, NaN check in `sensors/text_powered_from_lilygo_t5_47.yaml`). Checked on 2026.11.3: `esphome config` passes for all of them; `esphome compile` passes for `esp12f_THI2lbd_SBar`, `esp32_cam`, `esp32_display_lillygoT5` and `esp32_display_weact`, and fails for `esp32_dev_display` on another problem (#91). `0_DEV/esp32-05_Shades_WinterGardenUpp` was not compiled.
+
+### 91. `0_DEV/esp32_dev_display.yaml` does not compile: `github://pr#6226` no longer matches ESPHome
+
+**Where:** `0_DEV/esp32_dev_display.yaml:255-259` (`external_components`, `waveshare_epaper` from `github://pr#6226`), display model `2.90in3c`.
+**What:** Found 2026-12-23 on ESPHome 2026.11.3, once #90 no longer hid it. `esphome config` passes, `esphome compile` stops in the PR code: `waveshare_213v3.cpp:175` and `weact_2p9in3c.cpp:54`, `expected ';' before 'log_pin'`.
+**Suggested fix:** move the display to the built-in `epaper_spi` with model `weact-2.9in-3c`, as `2_PROD/esp32-05_Shades_WinterGardenUpp.yaml` and `2_PROD/esp32-35_Pump_Garage.yaml` do. Needs a look at the real display afterwards.
+**Effort:** M
 **Severity:** Minor
 
 ---
@@ -285,6 +295,7 @@ Recommend (a) for consistency with current style + add to upgrade SOP a check th
 **Effort:** L
 **Severity:** Minor
 **Progress note (2026-05-12):** `accuracy_decimals`, `board_variant`, `board`, `restore_from_flash`, `flash_write_interval`, `esphome_min_version`, `project_name`, `framework_version`, `flash_size` extracted to Jinja defaults in `sensors/value_mqtt_subscribe.yaml`, `sensors/ha_sensor.yaml`, and 7 board files (`board_esp8266.yaml`, `board_miniss_bk7231n.yaml`, 5× `board_esp32*.yaml`) — see BACKLOG #24 fix and #10/#28/#30 refinement entries. Item not closed (`devicename`, `updates`, `room`, `mqtt_*`, `version`, `framework_type`, `minimum_chip_revision`, `devices` substitution boilerplate remains in PROD files); this is partial reduction (~9 of ~15 fields eliminated).
+**Status:** ✅ done 2026-12-23 — closed: what is left per device (`devicename`, `updates`, `room`, `mqtt_*`, `version`, `devices`, `framework_type`) are real per-device values, set on purpose by #25 and #28. The shared rest already lives in Jinja defaults (note above).
 
 ### 19. The "override block of commented-out alternative wifi files" boilerplate is in 11 PROD files
 
@@ -411,6 +422,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Effort:** S
 **Severity:** Cosmetic
 **Progress note (2026-05-12):** ESP32 side resolved via Jinja default `"4MB"` in 5 ESP32 board files; 17 device files no longer declare `flash_size` (5 PROD ESP32 + 12 0_DEV). Devices with non-default flash size retain override: esp32-14 (8MB), esp32_display_lillygoT5 + esp32s3_dev + esp32-33_s3_VA_full (16MB). ESP8266 asymmetry (no `flash_size:` substitution) unchanged — still acceptable per `board_esp8266.yaml` ignoring the var.
+**Status:** ✅ done 2026-12-23 — note added in `includes/board_esp8266.yaml`: ESPHome derives flash size from the board id.
 
 ### 31. `${platform_name}` and `${web_server_version}` are wired but the variables are interpolated as substitutions, not via `vars:` mechanism
 
@@ -419,6 +431,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Pick one convention or document the rationale in AGENTS.md. (Currently AGENTS.md briefly mentions `vars:` syntax but doesn't say when to use it vs plain substitutions.)
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — rule written down in `README.md` § Substitution or `vars:`?
 
 ### 32. `restore_value: ${restore}` pattern works only when `${restore}` is a literal `true` or `false`
 
@@ -427,6 +440,7 @@ Plus `# - !include { file: ../buttons/shutdown_button.yaml }` (commented).
 **Suggested fix:** Quote the var explicitly: `restore_value: ${restore}` → `restore_value: "${restore}"` and pass strings; or document the quirk in AGENTS.md.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — no longer fragile: all callers pass an unquoted boolean, the include has a boolean default (#90), and the rule is in `README.md`.
 
 ---
 
@@ -481,6 +495,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Rename to `wifi_bssid.yaml` (single underscore); rename secret to `wifi_bssid` matching.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: `__` marks a variant of the base file (as in `api_services__water`, `ir_receiver__arduino`), and a wrong path is now caught by `tools/check_includes.py`. A rename also needs a `secrets.yaml` change on every machine. If #33 retires the file, the question goes away.
 
 ---
 
@@ -502,6 +517,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Move to `inbox`-style note in AGENTS.md: "log-level-via-mqtt is known broken, do not use". Delete the commented include lines.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — the 6 commented includes removed from `mqtt.yaml` and `mqtt_with_rtttl.yaml`; the OTA warning stays as one line.
 
 ### 40. `api.yaml` and `api_services.yaml` and `api_services__water.yaml` — three near-identical copies
 
@@ -578,6 +594,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Add a pre-commit hook or a step in `upgrade/SOP_upgrade.md` that resolves all `!include`s and checks no device pulls in two `board_*.yaml` files transitively. Pseudocode: walk includes recursively, collect all `board_*.yaml` files reached, error if count > 1.
 **Effort:** M
 **Severity:** Minor (hypothetical, but worth a 30-line script for safety)
+**Status:** ✅ done 2026-12-23 — hook `single-board` (`tools/check_single_board.py`) follows nested includes in every device file and fails on more than one `board_*.yaml`. All current files pass.
 
 ### 48. Double-underscore filename convention (partially resolved 2026-05-13)
 
@@ -586,6 +603,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Pick one. Recommend single underscore (matches AGENTS.md `category_specific_name.yaml`).
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: see #37, `__` is used consistently as a variant suffix in 10+ files, two of them on the Pump path. Renaming is churn without a gain.
 
 ### 49. Board file comments still show `OLD notation` line that has been irrelevant for years
 
@@ -594,6 +612,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Delete the line everywhere.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — line removed from the 6 board files. `examples/` and `deprecated/` left as they are.
 
 ---
 
@@ -617,6 +636,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Remove from per-device headers; rely on AGENTS.md.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: a two-line pin warning is useful in the file where pins get assigned, and removing it would cost a history line in each of 11 files.
 
 ### 52. I2C addresses hardcoded across many PROD files (cross-device drift)
 
@@ -625,6 +645,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Add an `addresses:` table to AGENTS.md mapping sensor → address(es).
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — address table added to `README.md`, taken from the addresses used in the configs, so shared addresses (e.g. `0x29`, `0x53`) are visible.
 
 ### 53. `inverted:` substitution misuse — `"false"` as string vs `false` as boolean
 
@@ -643,6 +664,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 
 **Where:** `includes/mqtt_with_rtttl.yaml:34-40`. Already covered in item 39.
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — done with #39.
 
 ### 55. `board_esp32.yaml` has 30+ lines of commented `sdkconfig_options:`
 
@@ -659,6 +681,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Effort:** S
 **Severity:** Cosmetic
 **Status:** ❌ cancelled 2026-05-11 — Pawelo keeps the commented test sensors in place as reference
+**Status:** ✅ done 2026-12-23 — closed (cancelled 2026-05-11, see above; marker added so tools stop counting it as open).
 
 ### 57. `2_PROD/esp32-35_Pump_Garage.yaml:79-99` has commented `on_boot:` priority -100 block
 
@@ -676,6 +699,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Cap at last 10 entries; let `git log` carry the rest. Or move all changelog to a top-level CHANGELOG.md per device.
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — closed, won't fix: `AGENTS.md` makes the block the change-log of record and forbids rewriting older entries.
 
 ### 59. `2_PROD/esp32-35_Pump_Garage.yaml` has commented `external_components` blocks
 
@@ -683,6 +707,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Clean up; pick the active source, document the choice in a comment.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — retired commented sources removed, the active one documented. The parsed YAML is identical before and after.
 
 ### 60. `2_PROD/esp32-05_Shades_WinterGardenUpp.yaml:260-273` has commented external_components and the page_time `lambda` block at lines 309-419 is entirely commented (~110 lines)
 
@@ -722,6 +747,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Where:** Every file changelog. Comments themselves are in English.
 **What:** "Pawelo" is the author tag (acceptable). Format works.
 **Severity:** Cosmetic — acceptable, not worth fixing.
+**Status:** ✅ done 2026-12-23 — closed as acceptable, as the entry itself says.
 
 ### 64. `secrets.yaml:43-49` has Polish + English comments mixed for Tuya devices
 
@@ -730,6 +756,7 @@ Audit: grepping for un-commented uses of each across PROD/DEV gives:
 **Suggested fix:** Acceptable as-is. Optional: replace with English-language reference.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed as acceptable: local gitignored file, comments only.
 
 ---
 
@@ -757,6 +784,7 @@ What's missing for the override-by-order pattern:
 **Suggested fix:** Switch `yamllint` rule to `forbid-implicit-octals: false; key-duplicates: {forbid: true, ignore-patterns: ['^<<:$']}` — but this isn't a yamllint feature out of the box. Or write a custom hook (item 65 b).
 **Effort:** M
 **Severity:** Minor
+**Status:** ✅ done 2026-12-23 — hook `duplicate-keys` (`tools/check_duplicate_keys.py`) reports any repeated key except `<<:`. No hits in the repo today.
 
 ### 67. `yamllint` rule `truthy: { check-keys: false }` may hide typos in yes/no fields
 
@@ -765,6 +793,7 @@ What's missing for the override-by-order pattern:
 **Suggested fix:** Re-enable `check-keys: true` (default).
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — `check-keys: false` removed; yamllint output is the same 964 lines with and without it.
 
 ### 68. `yamllint indent-sequences: whatever` allows inconsistent indentation across PROD files
 
@@ -773,6 +802,7 @@ What's missing for the override-by-order pattern:
 **Suggested fix:** Set to `consistent` and run `yamllint --fix` (where supported). Or `indent-sequences: true`.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — `indent-sequences: consistent` set (consistent within a file). 8 files reindented, whitespace only, parsed YAML identical. `0_DEV/esp32-33_s3_VA.yml` keeps its mixed indentation: it already failed yamllint for other reasons and is marked as not compiling.
 
 ### 69. CLIO minor 4: P0-1 grep snippet edge case
 
@@ -802,6 +832,7 @@ However, if an `<<: !include` line is ever placed inside a block (e.g., inside `
 **Suggested fix:** Consider dropping `check-yaml` since `yamllint` is stricter and handles `--unsafe`-equivalent (custom-tag tolerance) via its config. Or keep both for defense in depth.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: both hooks stay as defence in depth; the cost is a second parse of small files.
 
 ---
 
@@ -818,6 +849,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Verdict:** Pass. Cross-ref items 41, 42 for unused secrets.
 **Effort:** N/A (verified, no fix needed)
 **Severity:** N/A — included as an entry per brief request.
+**Status:** ✅ done 2026-12-23 — closed, verdict entry (pass).
 
 ### 73. `secrets.yaml` contains MQTT credentials with empty values
 
@@ -845,6 +877,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Verdict:** No action needed — secrets handling is robust at commit time.
 **Effort:** N/A
 **Severity:** N/A — flagged as positive observation
+**Status:** ✅ done 2026-12-23 — closed, verdict entry (no action).
 
 ### 76. `secrets.yaml:30-34` has commented-out alternative MQTT IPs
 
@@ -898,6 +931,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Update COMPONENTS.md table to clarify "3 of 11 PROD configs declare `esphome_min_version`. 8 are unpinned and rely on the venv version."
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — `upgrade/COMPONENTS.md` now shows the board default and the actual device pins (2 of 12 PROD).
 
 ---
 
@@ -910,6 +944,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Consolidate to repo root `.gitignore` (already covers `/.esphome/` and `/secrets.yaml`). Remove the per-folder copies.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: ESPHome writes this `.gitignore` itself on `run`/`compile` when it is missing, and the root pattern `/secrets.yaml` does not cover `0_DEV/secrets.yaml`, so removing the copies could expose a secrets file.
 
 ### 83. `1_UAT/` has only a `.gitignore` and no actual configs
 
@@ -918,6 +953,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Either delete `1_UAT/` and document the simplified DEV→PROD flow in AGENTS.md, or commit to using it for staging.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — obsolete: UAT is in use, esp32-07 went through it to PROD on 2026-12-22.
 
 ### 84. `docs/` directory exists but content not audited
 
@@ -925,6 +961,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Audit if not already. Out of scope for this enumeration.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — audited: all repo paths mentioned in `docs/` exist; the only three that do not are references to files outside this repo.
 
 ### 85. `re_codes_captured.csv` (31KB) at repo root is a captured-IR-codes log, not config
 
@@ -933,6 +970,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Move to `docs/ir_codes/captured.csv` or similar. Or to `2_PROD/.references/`.
 **Effort:** S
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed, won't fix: `STRUCTURE.md` documents the file and its place at the root.
 
 ### 86. `Inventory.md` (19KB) at repo root vs `upgrade/COMPONENTS.md` (similar content)
 
@@ -940,6 +978,7 @@ Per-device files `0_DEV/.gitignore:5` → `/secrets.yaml` and `2_PROD/.gitignore
 **Suggested fix:** Audit overlap, consolidate or cross-link explicitly.
 **Effort:** M
 **Severity:** Cosmetic
+**Status:** ✅ done 2026-12-23 — closed: the two files have different jobs, documented in `STRUCTURE.md` and in `COMPONENTS.md` § Related Files (`Inventory.md` = physical stock, `COMPONENTS.md` = components used in configs).
 
 ---
 
