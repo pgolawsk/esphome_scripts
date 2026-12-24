@@ -130,7 +130,7 @@ All replays reached Loki with 0 lines dropped; no `[W]`/`[E]` at boot except Off
 
 `fast_connect` is now a Jinja var in `includes/wifi.yaml` (`${fast_connect | default(true)}`); device substitution `fast_connect: false` on -15, -25, -10, and on -21, -11 (second OTA 10:51 on Pawelo's request; both healthy, replay 0 dropped, RSSI −50 / −43 dBm). All five ESP8266 PROD now run with `fast_connect: false`. esp32-14 Salon (11:31) and esp32-36 Garage_Gate (11:34) too; both were already on the `esp` MQTT account since their 2026-11-07 flashes. With a hidden SSID ESPHome's post-connect roaming is off (`check_roaming_()` returns on `get_hidden()`), so `false` re-picks the AP only at reconnect/reboot. **AP check 2026-12-13 ~11:2x (Larry, `iwinfo assoclist` by MAC):** TAP200's SENSORS SSID has 0 clients; esp12f-10/-11/-15/-21/-25, esp32-14/-35/-36 are on puli ra1 (−25…−40 dBm as seen by the AP), esp32-05 on cf-ew72, esp32-06/-39 not seen. So the RSSI gains today (-15 −77 → −62, -11 −86 → −43, Salon −71 → −55) are moves to puli (previously probably cf-ew72), not to TAP200; why no ESP joins TAP200's SENSORS is open.
 
-### Rollout 2026-12-14 (Namysłowska flat devices, OTA from M5 on site)
+### Rollout 2026-12-14 (flat devices, OTA from M5 on site)
 
 | Device | From | Config change at this flash | Result |
 |--------|------|-----------------------------|--------|

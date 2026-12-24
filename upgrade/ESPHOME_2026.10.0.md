@@ -128,7 +128,7 @@ Built on 2026.10.2 (native `arduino` toolchain; no Rosetta needed, which 2026.8.
 - esp12f-15 followed for ~2 h in Prometheus: heap free 34 016 → 33 496 B, max block 29 808 → 29 352 B (single 456 B step at the last sample; no trend visible). Recheck after a longer uptime.
 - Compile warning seen before the migration: `esphome->platformio_options->build_flags is deprecated ... removed in 2026.12.0`. **Migrated 2026-11-07 (`1eca4b8`):** both flags now sit under `esphome: build_flags:` in `includes/board_esp8266.yaml`; the warning is gone and the MMU/VTABLES defines in `build.ninja` plus firmware sizes are identical (compile-checked on esp12f-29 and esp12f-15). Treated as a refactor, so no `version:` bump and no reflash needed; the already flashed ESP8266 devices carry the same binary content.
 - Rig esp32-30 (ESP32, `esp32_dev.yaml`, ESP-IDF) flashed OTA on 2026.10.2 (38 s): RAM 28.9% / flash 59.5%, heap free ~219 kB, max block 110 592 B. No prior heap history exists (rigs are not scraped by Prometheus under `.nam` names), so no before/after comparison. Framework switch Arduino → ESP-IDF over OTA worked.
-- Rig esp12f-29 was reached at `esp12f-29.nam` (Namysłowska). Prometheus showed `up=0` because it scrapes the bare name `esp12f-29:80`; esp32-32 was not checked under `.nam`.
+- Rig esp12f-29 was reached at `esp12f-29.nam` (flat). Prometheus showed `up=0` because it scrapes the bare name `esp12f-29:80`; esp32-32 was not checked under `.nam`.
 - The MMU question is answered, see "MMU flag test" below. The flag was disabled after the load test; confirm on Office when it is flashed.
 
 ### MMU flag test (esp12f-29 rig, 2026-11-07)
