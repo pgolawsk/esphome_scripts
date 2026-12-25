@@ -189,6 +189,10 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-23 | **2026.12.2** | esp12f-25 AquariumWindow, full diagnostics, **flashed OTA (PROD)** 19:41 | 1–11 min, 40 samples | 29 168–32 328 B | 26 936–28 472 B | fragmentation 3 %; `/metrics` 4 193 B / 32 series, always complete (31 until the first light reading: in full darkness TCS3472 gives NaN, which the filter drops); RSSI −77 |
 | 2026-12-23 | 2026.11.3 | esp12f-11 Entrance_Entry (before flash) | since 2026-12-13 firmware | 32 488 B | 26 888 B | `/metrics` 3 816 B / 31 series; RSSI −43 |
 | 2026-12-23 | **2026.12.2** | esp12f-11 Entrance_Entry, full diagnostics + WiFi Channel, **flashed OTA (PROD)** 20:11 | 1–11 min, 40 samples, web UI open from ~20:14 | 28 432–31 864 B | 23 528–27 952 B | `/metrics` 4 355 B / 35 series, always complete; static RAM 40 128 B (49.0%), flash 557 648 B (53.4%); no [W]/[E]; RSSI −44 |
+| 2026-12-25 | 2026.12.2 | esp12f-15 Upstairs, **day check** | 35.8 h since flash, min–max | 30 824–34 464 B | 23 944–27 016 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
+| 2026-12-25 | 2026.12.2 | esp12f-21 Underfloor, **day check** | 35.7 h since flash, min–max | 29 136–32 712 B | 25 008–28 536 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
+| 2026-12-25 | 2026.12.2 | esp12f-25 AquariumWindow, **day check** | 35.5 h since flash, min–max | 26 752–32 288 B | 12 504–28 472 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
+| 2026-12-25 | 2026.12.2 | esp12f-11 Entrance_Entry, **day check** | 35.0 h since flash, min–max | 28 080–31 776 B | 23 528–27 952 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
 
 esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 

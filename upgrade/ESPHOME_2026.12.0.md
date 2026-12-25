@@ -69,9 +69,9 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 |----------|--------|----------|--------------------------|
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
-| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30 |
-| 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. WiFi Channel comes with their next flash (also -15): bump `version:` then |
-| 2 | esp12f-11 | ESP8266 | **Flashed 2026-12-23 20:11** with the full diagnostics set incl. WiFi Channel, at Pawelo's request. 10 minutes with the web UI open: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:30 (`scrape_samples_scraped` 35). Doorbell and gate still to be checked on site |
+| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30. **Day check 2026-12-25: clean** |
+| 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. **Day check 2026-12-25: -21 clean; -25 clean against its own baseline, see below**. WiFi Channel comes with their next flash (also -15): bump `version:` then |
+| 2 | esp12f-11 | ESP8266 | **Flashed 2026-12-23 20:11** with the full diagnostics set incl. WiFi Channel, at Pawelo's request. 10 minutes with the web UI open: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:30 (`scrape_samples_scraped` 35). **Day check 2026-12-25: clean.** Doorbell and gate still to be checked on site |
 | 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266, after a clean day on the other four: heap, complete `/metrics`, light control |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
 | 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |
@@ -79,3 +79,20 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 | 7 | esp32-05, esp32-06 | ESP32 | Last. -06 has the brownout fallback history (KI-2): a fallback now also means the preferences reset |
 | — | esp32-39 Attic | ESP32 | On the bench, needs repair first |
 | — | esp32-35 Pump_Garage | ESP32 | **Stay on 2026.5.3** |
+
+### ESP8266 day check (2026-12-25 07:15)
+
+Prometheus raw samples (30 s scrape) from 3 minutes after each flash until 2026-12-25 07:15. Baseline: the same length ending 20 minutes before the flash.
+
+| Device | Period | Failed scrapes after (before) | `scrape_samples_scraped` after | Heap free min / median after (before) | Max block min / median after (before) | Verdict |
+|--------|--------|------|------|------|------|------|
+| esp12f-15 | 35.8 h | 0 of 4295 (6 of 4296) | 22, constant | 30 824 / 33 944 B (15 448 / 33 096) | 23 944 / 27 016 B (8 808 / 23 736) | clean |
+| esp12f-21 | 35.7 h | 0 of 4283 (0 of 4284) | 27, constant | 29 136 / 32 256 B (29 856 / 33 224) | 25 008 / 28 080 B (24 944 / 29 552) | clean |
+| esp12f-25 | 35.5 h | 4 of 4261 (16 of 4262) | 32 in every answered scrape | 26 752 / 31 736 B (21 744 / 31 776) | 12 504 / 26 936 B (9 016 / 18 088) | clean against its baseline |
+| esp12f-11 | 35.0 h | 0 of 4202 (0 of 4202) | 35, constant | 28 080 / 31 680 B (29 672 / 32 328) | 23 528 / 27 952 B (24 320 / 26 888) | clean |
+
+- **-25:** all 4 failures are around 00:30 (3 on 12-24, 1 on 12-25): two hit the 10 s timeout, two failed after 8.6 s and 6.0 s. It failed 2–7 scrapes between 00:25 and 00:45 every night from 12-14 to 12-23, so this is not new; the cause is unknown. Outside that window: 0 failures since the flash, against 2–69 per day before. One difference: on 12-24 the max block stayed at 12 504 B from 00:31 to 01:02 (62 samples) and then went back to 26 936 B. Before the flash there were at most 7 samples below 15 kB in a day. It did not happen on 12-25.
+- **Reboots:** no sign of any after the flashes. The reset reason stayed `Software/System restart` (a watchdog, exception or power-on reset would change it; another software restart would not). No `loop_time` spike (maximum 40 ms; a boot usually shows ~7 s, but the -25 flash itself was missed). No boot or MQTT reconnect lines in Loki; its newest ESP line is from 12-24 18:26, so the hours after that rest on Prometheus only. Uptime itself is not exported to Prometheus.
+- **Baseline limits:** -15 was also reflashed on 12-22 18:18 (2026.11.3), inside its baseline. Lower heap on -21 and -11 includes the full diagnostics set, added in the same flash.
+- **Warnings:** the `Socket operation failed` / `Remote closed at read magic` pairs on 12-24 14:08–14:25 also appear on -10, still on 2026.11.3, so they are not from this release.
+- **esp12f-10:** the condition "a clean day on the other four" is met. Its own 35.8 h to 12-25 07:15 on 2026.11.3: 0 of 4295 failed, 32 samples constant (expect 34 after the flash), heap free min 27 792 B, max block min 23 752 B. The flash still needs Pawelo's OK.
