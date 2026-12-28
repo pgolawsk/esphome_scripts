@@ -6,6 +6,7 @@
 # NOTE: GPIO26 and GPIO33-GPIO37 are taken by the octal PSRAM
 ###
 # FLUX, 20261228, created as a generic dev script for the ESP32-S3 MINI Nano, based on esp32s3supermini_dev.yaml (board, debug and wifi sensors, buttons, RGB LED; no peripherals)
+# FLUX, 20261228, flash_chip: generic (inline package): the boot log reported the generic flash driver, so the vendor drivers only cost IRAM
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -38,6 +39,15 @@ substitutions:
 
 # Include interfaces needed
 <<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+
+packages:
+  #? flash_chip: link only the flash driver this chip uses; the boot log ("Set flash_chip: generic ...") named the generic one
+  #! a different flash vendor on another MINI Nano board needs its own value (the warning names it)
+  flash_driver:
+    esp32:
+      framework:
+        advanced:
+          flash_chip: generic
 
 text_sensor:
   - !include ../sensors/text_uptime.yaml

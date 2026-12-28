@@ -74,7 +74,8 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - After that flash the board stays in the bootloader (`waiting for download`) in spite of the RTS reset: one short press of RST starts the firmware. `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log]`
 - First Wi-Fi attempt to SENSORS fails ("Authentication Failed"), the retry connects ~4 s later, as on esp32-07. RSSI −49 dBm on channel 11 at the desk. `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log, /metrics]`
 - WS2812 RGB LED on GPIO48 works, red shows as red (`channel_colors: GRB`, `rmt_symbols: 48`). `[OURS 2026-12-28 · ESPHome 2026.12.2 · Pawelo]`
-- Boot log asks for `flash_chip: generic` (not set yet). `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log]`
+- Boot log asked for `flash_chip: generic`; with it static RAM −4 908 B, flash −5 024 B, free heap +4.5 kB, warning gone. `[OURS 2026-12-28 · ESPHome 2026.12.2 · compile output, /metrics, Loki]`
+- OTA works. Do not open the USB serial port in the first minute after an OTA: opening it reset the board (`USB_UART_CHIP_RESET`) before the boot was marked successful, and it rolled back to the old firmware. The second OTA, with USB left alone, stayed. `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log, Loki]`
 
 ## ESP32
 
