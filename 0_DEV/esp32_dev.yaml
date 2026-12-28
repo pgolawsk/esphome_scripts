@@ -36,6 +36,7 @@
 # FLUX, 20260514, Swept logger_level.yaml → logger.yaml include path; logger.yaml now accepts level/baud_rate via Jinja defaults (BACKLOG #15 + #43)
 # Pawelo, 20261004, Switched to esp-idf framework for all ESP32 variants, added sram1_as_iram: true to eliminate warnings in logs
 # FLUX, 20261107, enabled status LED on GPIO4 (output inverted + binary light + LED cycle switch) in the standard section order, as on the esp32-30 rig; GPIO4 is shared with the commented passive buzzer block below
+# FLUX, 20261228, diagnostic sensors and restart buttons now come from the package set_diagnostics.yaml, as in 2_PROD; adds WiFi Channel
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -44,7 +45,7 @@
 substitutions:
 #  devices: "Temperature and Humidity via SHTx30 and Illuminance via BH1750"
   devices: "DEV Kit"
-  version: "20261107"
+  version: "20261228"
 
   # required by ../includes/board_esp32.yaml script
   # framework_type: arduino  # "arduino" or "esp-idf"
@@ -90,15 +91,11 @@ substitutions:
 # <<: !include {file: ../interfaces/spi.yaml, vars: {spi_id: "spi_a", clk: "GPIO18", mosi: "GPIO23", miso: "GPIO19"}}
 # <<: !include {file: ../interfaces/spi_rc522.yaml, vars: {spi_id: "spi_a", cs: "GPIO5", reset: "GPIO21"}}
 
+packages:
+  # for boards with PSRAM add vars: {debug_sensor: debug_with_psram}
+  diagnostics: !include ../includes/set_diagnostics.yaml
+
 text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
-
   # Sun component
   - !include ../sensors/text_sun_sunrise.yaml
   - !include ../sensors/text_sun_sunset.yaml
@@ -123,14 +120,6 @@ binary_sensor:
 
 sensor:
   - !include ../sensors/temp_internal.yaml
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
-
-  # DEBUG component
-  - !include ../sensors/debug.yaml
-  # - !include ../sensors/debug_with_psram.yaml
 
   # Sun component
   - !include ../sensors/sun_elevation.yaml
@@ -188,11 +177,8 @@ switch:
   - !include {file: ../switches/led_cycle.yaml, vars: {ID: "led", cycles: 3, on_delay: "1s", off_delay: "1000ms"}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   # for _dev.yaml scripts include additional buttons
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
-  - !include {file: ../buttons/factory_reset_button.yaml}
   - !include {file: ../buttons/shutdown_button.yaml}
 
   # Scan Wifi button (require wifi_info text sensor to be present to display results)

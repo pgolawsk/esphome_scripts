@@ -62,6 +62,7 @@
 # FLUX, 20261108, renamed from esp32c3regular_dev.yaml: now the base script for the plain C3 supermini (blue LED)
 # FLUX, 20261108, moved RS485 / PT02 setup to esp32c3plus_dev.yaml (weak antenna on this board); re-enabled ePaper display + fonts/script/globals/select/spi, display and Wake-on-LAN buttons; test_nvm stays disabled until the PR#14119 override is refreshed for this ESPHome release
 # FLUX, 20261108, test_nvm kept disabled here so the upgrade sweep compiles on 2026.10.x; the FRAM build for esp32-31 comes from the pinned copy ~/dev/esphome_scripts_2026.5.3
+# FLUX, 20261228, diagnostic sensors and restart buttons now come from the package set_diagnostics.yaml, as in 2_PROD; adds WiFi Channel
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -70,7 +71,7 @@
 substitutions:
 #  devices: "Temperature and Humidity via SHTx30 and Illuminance via BH1750"
   devices: "DEV Kit"
-  version: "20261108"
+  version: "20261228"
 
   # required by ../includes/board_esp32.yaml script
   # framework_type: arduino # "arduino" or "esp-idf"
@@ -140,7 +141,10 @@ substitutions:
 # # <<: !include {file: ../i2s/voice_assistant_mplayer.yaml, vars: {mic_id: "mic", mplayer_id: "mplayer"}}
 # <<: !include {file: ../i2s/voice_assistant_speaker.yaml, vars: {mic_id: "mic", speaker_id: "spk"}}
 
-# packages:  # disabled: every entry below is commented out and an empty packages: is invalid
+packages:
+  # for boards with PSRAM add vars: {debug_sensor: debug_with_psram}
+  diagnostics: !include ../includes/set_diagnostics.yaml
+
   # FRAM test - this is to test the NVM component with FRAM I2C platform and all partition types, as well as to have a simple example of how to use it in practice
   # test_fram: !include {file: ../tests/test_fram.yaml, vars: {}}
   #! test_nvm needs ESPHome 2026.5.3 + the PR#14119 override: esp32-31 is built from the pinned copy ~/dev/esphome_scripts_2026.5.3 (commit 1c05279, ./build_esp32-31.sh)
@@ -166,14 +170,6 @@ substitutions:
   # creative: !include {file: ../buttons/set_creative_ir_remote.yaml, vars: {receiver: "CR"}}
 
 text_sensor:
-  - !include ../sensors/text_uptime.yaml
-  - !include ../sensors/text_uptime_boot.yaml
-  - !include ../sensors/text_version.yaml
-  - !include ../sensors/text_wifi_info.yaml
-
-  # DEBUG component
-  - !include ../sensors/text_debug.yaml
-
   # Sun component
   - !include ../sensors/text_sun_sunrise.yaml
   - !include ../sensors/text_sun_sunset.yaml
@@ -200,14 +196,6 @@ binary_sensor:
 
 sensor:
   - !include ../sensors/temp_internal.yaml
-  - !include ../sensors/uptime.yaml
-  - !include ../sensors/uptime_boot.yaml
-  - !include ../sensors/wifi_signal.yaml
-  - !include ../sensors/wifi_strength.yaml
-
-  # DEBUG component
-  - !include ../sensors/debug.yaml
-  # - !include ../sensors/debug_with_psram.yaml
 
   # Sun component
   - !include ../sensors/sun_elevation.yaml
@@ -236,11 +224,8 @@ sensor:
   # - !include {file: ../sensors/joystick_ky-023.yaml, vars: {ix: "Y", gpio: "GPIO1"}}
 
 button:
-  # Restart, reset and shutdown buttons
-  - !include {file: ../buttons/restart_button.yaml}
+  # Restart, safe mode and factory reset come from packages: diagnostics
   # for _dev.yaml scripts include additional buttons
-  - !include {file: ../buttons/safe_mode_restart_button.yaml}
-  - !include {file: ../buttons/factory_reset_button.yaml}
   - !include {file: ../buttons/shutdown_button.yaml}
 
   # Scan Wifi button (require wifi_info text sensor to be present to display results)
