@@ -17,6 +17,7 @@
 # FLUX, 20261221, Blower Minutes is now 32-bit (2002 = high word, 2003 = low word): between 2026-11-29 and 2026-12-21 2003 wrapped from 57000 to about 7000 and 2002 went 28 to 29; 2002 no longer logged as haba_new
 # FLUX, 20261228, phase "pumping" (bits 7-6 = 00 with bit 8 set) instead of "unknown"; Float 2005 replaced by Pump Minutes: 2005 is an integer, +20 per 20 min pump-out (measured 2026-12-22 and 2026-12-28), not a float
 # FLUX, 20261228, added readable run times (text): Blower Time and Pump Time, e.g. "3y 235d 0h 56m"; internal: only on the ESP web page, not in Prometheus, MQTT or HA
+# FLUX, 20261228, Reg 2002 is internal too (high word of Blower Minutes, nothing left to observe)
 
 #? Loki build marker: after every OTA the first log shows which build runs (config version, compile time); waits for MQTT because logs reach Loki over MQTT only
 esphome:
@@ -326,7 +327,7 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     update_interval: never
-    state_topic: $devicename/haba_reg_2002${ix}
+    internal: true  # web page only; known meaning: high word of Blower Minutes
   - platform: template
     name: "$room Haba Pump Minutes${ix}"
     id: haba_pump_minutes${ix}
