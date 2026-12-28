@@ -69,8 +69,8 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 |----------|--------|----------|--------------------------|
 | 0 | ESP8266 rig | ESP8266 | `esp12f-29` is `esp12f-26f` for now (flat): a free rig is needed, or a documented skip |
 | 0 | esp32-30 rig | ESP32 | First boot on ESP-IDF 6.1.1 |
-| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30. **Day check 2026-12-25: clean** |
-| 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. **Day check 2026-12-25: -21 clean; -25 clean against its own baseline, see below**. WiFi Channel comes with their next flash (also -15): bump `version:` then |
+| 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30. **Day check 2026-12-25: clean.** Reflashed 2026-12-28 17:34 with the rotated `api_key` and WiFi Channel (24 series) |
+| 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. **Day check 2026-12-25: -21 clean; -25 clean against its own baseline, see below**. WiFi Channel comes with their next flash: bump `version:` then |
 | 2 | esp12f-11 | ESP8266 | **Flashed 2026-12-23 20:11** with the full diagnostics set incl. WiFi Channel, at Pawelo's request. 10 minutes with the web UI open: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:30 (`scrape_samples_scraped` 35). **Day check 2026-12-25: clean.** Doorbell and gate still to be checked on site |
 | 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266, after a clean day on the other four: heap, complete `/metrics`, light control |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
@@ -107,3 +107,11 @@ Not flashed yet, still on 2026.11.3. Prometheus, last 3 days (30 s scrape):
 - `office_light_top` off, `office_switch_top` 1
 - 2026.12.2 build: RAM 37 968 B, flash 548 184 B (same as on 2026-12-23), image 552 336 B. The OTA area ends at 0x3FB000, so the running and the new image fit side by side with about 3 MB to spare.
 - Way back: the 2026.11.3 build from commit `339a657` was rebuilt with the same RAM and flash figures as the flashed one (38 348 B / 557 780 B).
+
+### api_key rotation, started 2026-12-28
+
+`api_key` in `secrets.yaml` was replaced on the build Mac. Rotated on the device so far: **esp12f-15** (flashed 17:34; 24 series in `/metrics`, was 22, because WiFi Channel came along). All other devices still run the old key until their next flash.
+
+- The OTA fallback works on hardware: the device rejected the new key, the uploader retried in plaintext with `ota_password`, and the upload succeeded.
+- Home Assistant is rejected until the new key is entered for that device.
+- The other Mac needs the new `secrets.yaml` before it flashes anything, or it brings the old key back.

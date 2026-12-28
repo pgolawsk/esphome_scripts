@@ -45,6 +45,7 @@
 # Pawelo, 20261222, added WOL button for computer1 (name and mac in secrets.yaml)
 # FLUX, 20261223, Diagnostic sensors and restart buttons moved to the package set_diagnostics_with_uptime_wifi.yaml, same entities (BACKLOG #20, #21, #22)
 # FLUX, 20261223, Diagnostics package renamed: set_diagnostics.yaml is now the full, default set
+# FLUX, 20261228, Reflashed with the rotated api_key; WiFi Channel sensor comes with set_diagnostics.yaml; version bumped
 
 # ! run with this command to override substitutions
 # esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp12f_MMmm_SSss__PP.yaml --device 192.168.x.x
@@ -52,7 +53,7 @@
 
 substitutions:
   devices: "Temperature, Humidity and Pressure via BME280"
-  version: "20261213"
+  version: "20261228"
   fast_connect: false  # attic: no saved BSSID, the SDK re-picks the AP on every connect (hidden SSID = no roaming while connected)
   esphome_min_version: 2026.11.0  # shared logger/mqtt includes use boot_log_buffer_size + logger.replay_boot_logs (2026.11.0+)
 
