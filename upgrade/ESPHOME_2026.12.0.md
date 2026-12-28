@@ -2,7 +2,7 @@
 
 Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
 
-> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). pMacM5 has it too (checked 2026-12-28). **Flashed so far: esp12f-11, -15, -21, -25 (2026-12-23), esp12f-10 (2026-12-28); esp32-14 and the flat devices esp32-30, -32, -36f, esp12f-26f (2026-12-28).**
+> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). pMacM5 has it too (checked 2026-12-28). **Flashed so far: esp12f-11, -15, -21, -25 (2026-12-23), esp12f-10 (2026-12-28); esp32-05, -06, -07, -14, -36 and the flat devices esp32-30, -32, -36f, esp12f-26f (2026-12-28).**
 > **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
 > **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware at the time of the analysis.
 
@@ -74,10 +74,11 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 | 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. **Day check 2026-12-25: -21 clean; -25 clean against its own baseline, see below**. WiFi Channel comes with their next flash: bump `version:` then |
 | 2 | esp12f-11 | ESP8266 | **Flashed 2026-12-23 20:11** with the full diagnostics set incl. WiFi Channel, at Pawelo's request. 10 minutes with the web UI open: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:30 (`scrape_samples_scraped` 35). **Day check 2026-12-25: clean.** Doorbell and gate still to be checked on site |
 | 3 | esp12f-10 Office | ESP8266 | **Flashed 2026-12-28 17:37** (essentials set + WiFi Channel, rotated `api_key`). 10 minutes: 40 of 40 `/metrics` responses complete, 34 series. LED control from HA works. Day check due 2026-12-29 evening; lamp and wall switch not confirmed yet |
-| 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
-| 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |
-| 6 | esp32-14 Salon | ESP32-S3 | **Flashed 2026-12-28 18:35**, first ESP32 PROD device and first S3 on this release (Pawelo's choice: nothing important depends on it). Clean boot; all sensors as before, WiFi Channel added (+1 value). HA needs the new `api_key`. IR remotes and audio still to be checked on site; day check due 2026-12-29 evening |
-| 7 | esp32-05, esp32-06 | ESP32 | Last. -06 has the brownout fallback history (KI-2): a fallback now also means the preferences reset |
+| 4 | esp32-07 Sewage | ESP32-C3 | **Flashed 2026-12-28 18:39.** Clean boot; Haba frames decoded, 0 CRC errors, controller alive, same series as before. Day check due 2026-12-29 evening |
+| 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | **Flashed 2026-12-28 18:51**, remotely at Pawelo's request, after the same framework booted on esp32-32 (18:49). Clean boot; garage stayed closed by its sensor. Gate relay to be tested on site; watch for further task-watchdog restarts; day check due 2026-12-29 evening |
+| 6 | esp32-14 Salon | ESP32-S3 | **Flashed 2026-12-28 18:35**, first ESP32 PROD device and first S3 on this release (Pawelo's choice: nothing important depends on it). Clean boot; all sensors as before, WiFi Channel added (+1 value). HA connected with the new `api_key`. IR remotes and audio still to be checked on site; day check due 2026-12-29 evening |
+| 7 | esp32-05 Shades | ESP32 | **Flashed 2026-12-28 18:41.** Clean boot; external sensors as before, WiFi Channel added. The internal chip temperature had no value for at least the first 4 minutes and was back (50.56 °C) by 18:54. ESPHome drops the raw reading 128, which equals 53.33 °C, as invalid; the warm chip probably sat at that value. BH1750 luxU was already failed before. ePaper to be checked on site; day check due 2026-12-29 evening |
+| 8 | esp32-06 Gateway | ESP32 | **Flashed 2026-12-28 18:53**, remotely at Pawelo's request, TX power 10 dB as before (KI-2). Booted the new image at the first attempt, no brownout; gate stayed closed. Gate relay to be tested; day check due 2026-12-29 evening. A fallback to 2026.11 would reset the preferences |
 | — | esp32-39 Attic | ESP32 | On the bench, needs repair first |
 | — | esp32-35 Pump_Garage | ESP32 | **Stay on 2026.5.3** |
 
@@ -111,20 +112,20 @@ Measured on 2026.11.3, before the flash of 17:37. Prometheus, last 3 days (30 s 
 
 ### api_key rotation, started 2026-12-28
 
-`api_key` in `secrets.yaml` was replaced on the build Mac. Rotated on the device so far: **esp12f-15** (flashed 17:34; 24 series in `/metrics`, was 22, because WiFi Channel came along) and **esp12f-10** (flashed 17:37). HA is connected to both with the new key (`HA Connected` is on). Later the same evening: **esp32-14, -30, -32, -36f and esp12f-26f**; HA still needs the new key for esp32-14, -36f and esp12f-26f. All other devices still run the old key until their next flash.
+`api_key` in `secrets.yaml` was replaced on the build Mac. Rotated on the device so far: **esp12f-15** (flashed 17:34; 24 series in `/metrics`, was 22, because WiFi Channel came along) and **esp12f-10** (flashed 17:37). HA is connected to both with the new key (`HA Connected` is on). Later the same evening: **esp32-05, -06, -07, -14, -36, -30, -32, -36f and esp12f-26f**. `HA Connected` is on for all of them except the rigs -30 and -32, which are not in HA. All other devices still run the old key until their next flash.
 
 - The OTA fallback works on hardware: the device rejected the new key, the uploader retried in plaintext with `ota_password`, and the upload succeeded.
 - Home Assistant is rejected until the new key is entered for that device.
 - The other Mac needs the new `secrets.yaml` before it flashes anything, or it brings the old key back.
 
-### Flat devices and ESP32 readiness (2026-12-28 18:12-18:36)
+### Flat devices and ESP32 state before the PROD flashes (2026-12-28 18:12-18:36)
 
-- **esp32-30** (rig, 2026.11.0 before), **esp32-36f** and **esp12f-26f** (2026.11.3 before) run 2026.12.2 over OTA. Each: Wi-Fi and MQTT up on the first attempt, `Boot seems successful`, no fallback. Watched for a few minutes only. All three have the rotated `api_key`; HA at the flat is rejected by the last two until the new key is entered there (the rig is not in HA).
-- **esp32-32** (ESP32-C3 supermini plus, 2026.10.2 before) flashed 18:30, again 18:32 with the full diagnostics package: first C3 on 2026.12.2, clean boot both times. It runs the same Haba package as esp32-07, but no bus is connected, so RS485 decoding is not tested. The second OTA used the new `api_key` directly, without the plaintext fallback.
+- **esp32-30** (rig, 2026.11.0 before), **esp32-36f** and **esp12f-26f** (2026.11.3 before) run 2026.12.2 over OTA. Each: Wi-Fi and MQTT up on the first attempt, `Boot seems successful`, no fallback. Watched for a few minutes only. All three have the rotated `api_key`; HA at the flat was rejected by the last two until the new key was entered there; both are connected since (the rig is not in HA).
+- **esp32-32** (ESP32-C3 supermini plus, 2026.10.2 before) flashed 18:30, again 18:32 with the full diagnostics package: first C3 on 2026.12.2, clean boot both times. It runs the same Haba package as esp32-07, but no bus is connected, so RS485 decoding was not tested there. Since 18:49 it runs an Arduino 4.0.0 build of the same file (`-s framework_type arduino`), as a test before esp32-36. The 18:32 OTA used the new `api_key` directly, without the plaintext fallback.
 - `0_DEV/esp32_dev.yaml`, `0_DEV/esp32c3_dev.yaml` and `0_DEV/esp32c3plus_dev.yaml` use `includes/set_diagnostics.yaml` now.
 - **Compile:** esp32-05, -06, -07, -14, -36, -39 pass on 2026.12.2. Free space in the OTA partition: 28, 39, 36, 67, 34, 42 %.
 - **Baseline on 2026.11.3, 3 days to 18:14** (failed of 8640 scrapes / heap free min): -05 0 / 190 628 B, -06 0 / 209 960 B, -07 0 / 162 084 B, -14 0 / 164 076 B, -36 49 / 133 912 B.
-- **esp32-36 restarts on its own on 2026.11.3:** boots without a flash on 12-22 09:13 (two), 12-22 14:21 and 12-24 10:40; reset reason `task watchdog`, also seen from 12-15. Cause unknown. Look into it before its flash.
+- **esp32-36 restarts on its own on 2026.11.3:** boots without a flash on 12-22 09:13 (two), 12-22 14:21 and 12-24 10:40; reset reason `task watchdog`, also seen from 12-15. Pattern (2026-12-28): before three of the four restarts looked at (12-15, 12-22 14:21, 12-24) `/metrics` took 2-10 s for minutes, and on 12-22 09:13 it timed out; usually it takes 0.14 s. RSSI was −79 to −88 dBm, free heap normal. So a weak Wi-Fi link is the likely trigger, not proven.
 
 ### Five-day view of the other ESP8266 (2026-12-28 17:20)
 
