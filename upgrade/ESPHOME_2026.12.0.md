@@ -96,3 +96,14 @@ Prometheus raw samples (30 s scrape) from 3 minutes after each flash until 2026-
 - **Baseline limits:** -15 was also reflashed on 12-22 18:18 (2026.11.3), inside its baseline. Lower heap on -21 and -11 includes the full diagnostics set, added in the same flash.
 - **Warnings:** the `Socket operation failed` / `Remote closed at read magic` pairs on 12-24 14:08–14:25 also appear on -10, still on 2026.11.3, so they are not from this release.
 - **esp12f-10:** the condition "a clean day on the other four" is met. Its own 35.8 h to 12-25 07:15 on 2026.11.3: 0 of 4295 failed, 32 samples constant (expect 34 after the flash), heap free min 27 792 B, max block min 23 752 B. The flash still needs Pawelo's OK.
+
+### esp12f-10 baseline before the flash (2026-12-28 17:12)
+
+Not flashed yet, still on 2026.11.3. Prometheus, last 3 days (30 s scrape):
+
+- `/metrics`: 0 of 8640 scrapes failed, `scrape_samples_scraped` 32, constant (expect 34 after the flash)
+- Heap free min / median 29 472 / 32 440 B, max block min / median 25 288 / 26 824 B
+- RSSI median −63 dBm, worst −70 dBm; reset reason `Power On`
+- `office_light_top` off, `office_switch_top` 1
+- 2026.12.2 build: RAM 37 968 B, flash 548 184 B (same as on 2026-12-23), image 552 336 B. The OTA area ends at 0x3FB000, so the running and the new image fit side by side with about 3 MB to spare.
+- Way back: the 2026.11.3 build from commit `339a657` was rebuilt with the same RAM and flash figures as the flashed one (38 348 B / 557 780 B).
