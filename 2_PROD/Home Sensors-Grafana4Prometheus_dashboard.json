@@ -2774,7 +2774,7 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "Ohter metrics",
+              "title": "Other metrics",
               "collapse": false,
               "layout": {
                 "kind": "GridLayout",
