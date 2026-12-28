@@ -4,7 +4,7 @@ Working notes distilled from the manufacturer's manual so the PDF does not have 
 Source: *Instrukcja obsługi regulatora do przydomowych ekologicznych oczyszczalni ścieków BIOSTER 2, ver. 04/2025*, ELEKTRO-MIZ Pleszew (8 pp; the copy Pawelo supplied was archived by Larry in the vault).
 Page refs: "p.N" = PDF page, printed number in brackets.
 
-**Scope warning.** The manual covers the *user-facing behaviour* of BIOSTER 2. It has **no RS485/Modbus section**, no register map and no parameter units or defaults. Pawelo's unit is a Haba "MULTI BIO" (Elektro-Miz MultiBio 2000 family) sniffed by `esp32-32` (`set_haba_rs485`). Same parameter family, **different generation** (inferred). Items below are labelled **[M]** = stated in the manual, **[S]** = confirmed on the sniffer (Loki, 2026-11-11 → 2026-11-19), **[I]** = inferred, **[G]** = guess.
+**Scope warning.** The manual covers the *user-facing behaviour* of BIOSTER 2. It has **no RS485/Modbus section**, no register map and no parameter units or defaults. Pawelo's unit is a Haba "MULTI BIO" (Elektro-Miz MultiBio 2000 family) sniffed by `esp32-32` (`set_haba_rs485`). Same parameter family, **different generation** (inferred). Items below are labelled **[M]** = stated in the manual, **[S]** = confirmed on the sniffer (Loki, 2026-11-11 → 2026-11-19) or on `esp32-07` (Prometheus, from 2026-12-21), **[I]** = inferred, **[G]** = guess.
 
 ## 1. Hardware (p.3 [2], p.4 [3], p.7 [6])
 | Item | Value |
@@ -54,7 +54,8 @@ The manual lists the symbols only (no units/defaults).
 
 ## 6. Vacation mode `u`
 - Own blower times iU/oU. Rule for entering/leaving is **not in the manual** ("Ur = dni do urlopu" only).
-- On the rig: `u` began 11-15 02:00:18 after ≥ 3.7 days with no float event, at a blower-cycle boundary; ended at the end of the next `o` [S/I]. Days threshold likely ≈ 4 [G].
+- On the rig: `u` began 11-15 02:00:18 after ≥ 3.7 days with no float event, at a blower-cycle boundary; ended at the end of the next `o` [S/I].
+- esp32-07, 2026-12-27 22:33: `u` began 5 days to the minute after the previous `S` start (12-22 22:34) and ended 12-28 17:23, at the end of the next `o` [S]. The house was empty for about 5 days (Pawelo), so this is expected behaviour. Ur = 5 days is likely [I, one event]; this replaces the guess of 4.
 - Vacation blower cycle seen: 5 min on / 15 min off [S].
 
 ## 7. Haba rig: what the sniffer sees (not from the manual)

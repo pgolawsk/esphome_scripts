@@ -3,7 +3,7 @@
 #* The controller is the Modbus RTU master (9600 8N1) and pushes its status with FC16 writes to slave 6, registers 2000-2009.
 #! NEVER add tx_pin, modbus or modbus_controller here: the ESP must not transmit on this bus (replies can change controller settings).
 #! Wiring: module TXD to ${rx_pin}; module RXD (DI) tied to 3.3V, not to an ESP pin. Before connecting to the controller, confirm with a second RS485 adapter on A/B that the module stays silent through an ESP reset.
-#? Register meaning is measured for 2001 and 2002-2003 (32-bit blower minutes, high word first); 2000 and 2005-2006 are exposed raw to confirm later.
+#? Register meaning is measured for 2001, 2002-2003 (32-bit blower minutes, high word first) and 2005 (pump minutes, +1 per minute of pumping); 2000 is exposed raw to confirm later.
 #? Frame boundaries come from loop timing, so the lambda walks each block and lets the CRC pick the frame length.
 # FLUX, 20261108, created for the Haba RS485 sniffer (phase 1)
 # FLUX, 20261108, log every kind of frame to Loki on first sight and on content change (raw hex), not only the status frame
@@ -15,6 +15,8 @@
 # FLUX, 20261215, Loki gets only unknown events: one W "haba_new" line (raw frame) for a new 2001 value, a change of a register constant so far, a settings change or an unknown frame; queued while MQTT is down. Removed the per-change status line, the 10 min re-logs and summaries. Holiday mode (2001 bit 5) as a binary sensor. Controller Alive fixed: 5 min window, set every $updates (was 15 s, so it flapped between 61 s frames)
 # FLUX, 20261215, header: "sewage treatment plant" instead of "septic plant" (esp32-07 renamed to Sewage)
 # FLUX, 20261221, Blower Minutes is now 32-bit (2002 = high word, 2003 = low word): between 2026-11-29 and 2026-12-21 2003 wrapped from 57000 to about 7000 and 2002 went 28 to 29; 2002 no longer logged as haba_new
+# FLUX, 20261228, phase "pumping" (bits 7-6 = 00 with bit 8 set) instead of "unknown"; Float 2005 replaced by Pump Minutes: 2005 is an integer, +20 per 20 min pump-out (measured 2026-12-22 and 2026-12-28), not a float
+# FLUX, 20261228, added readable run times (text): Blower Time and Pump Time, e.g. "3y 235d 0h 56m"; internal: only on the ESP web page, not in Prometheus, MQTT or HA
 
 #? Loki build marker: after every OTA the first log shows which build runs (config version, compile time); waits for MQTT because logs reach Loki over MQTT only
 esphome:
@@ -70,7 +72,7 @@ uart:
             static const size_t SEEN_MAX = 32;
             // Known from the campaign: 2001 values (phase bits 6-7, blower bit 0, level bit 3, holiday bit 5, bit 8 seen with S/o)
             static const uint16_t KNOWN_2001[] = {72, 73, 105, 136, 137, 168, 192, 224, 258, 266, 290, 298};
-            // Registers that never changed in the campaign; -1 = changes in normal work (2001 checked above, 2002-2003 counter, 2005 float high word)
+            // Registers that never changed in the campaign; -1 = changes in normal work (2001 checked above, 2002-2003 blower counter, 2005 pump counter)
             static const int32_t CONST_REGS[10] = {13103, -1, -1, -1, 0, -1, 0, 0, 0, 0};
             // The master's read requests seen in the campaign (address, function, start, count; CRC follows)
             static const uint8_t KNOWN_REQUESTS[6][6] = {
@@ -145,18 +147,23 @@ uart:
                   last_publish = millis();
 
                   const uint8_t phase = (reg[1] >> 6) & 0x03;
-                  id(haba_phase${ix}).publish_state(phase == 1 ? "aeration" : phase == 2 ? "denitrification" : phase == 3 ? "sedimentation" : "unknown");
+                  id(haba_phase${ix}).publish_state(phase == 1 ? "aeration" : phase == 2 ? "denitrification" : phase == 3 ? "sedimentation" : (reg[1] & 0x100) ? "pumping" : "unknown");
                   id(haba_blower${ix}).publish_state(reg[1] & 0x01);
                   id(haba_level_ok${ix}).publish_state((reg[1] >> 3) & 0x01);
                   id(haba_holiday${ix}).publish_state((reg[1] >> 5) & 0x01);
                   id(haba_reg_2000${ix}).publish_state(reg[0]);
                   id(haba_reg_2001${ix}).publish_state(reg[1]);
                   id(haba_reg_2002${ix}).publish_state(reg[2]);
-                  id(haba_blower_minutes${ix}).publish_state((uint32_t(reg[2]) << 16) | reg[3]);
-                  const uint32_t raw_float = (uint32_t(reg[5]) << 16) | reg[6];
-                  float value;
-                  memcpy(&value, &raw_float, sizeof(value));
-                  id(haba_float_2005${ix}).publish_state(value);
+                  // Run time as text for the ESP web page
+                  auto run_time = [](uint32_t minutes) {
+                    const unsigned hours = minutes / 60, days = hours / 24, years = days / 365, mins = minutes % 60;
+                    return years > 0 ? str_sprintf("%uy %ud %uh %um", years, days % 365, hours % 24, mins) : str_sprintf("%ud %uh %um", days, hours % 24, mins);
+                  };
+                  const uint32_t blower_minutes = (uint32_t(reg[2]) << 16) | reg[3];
+                  id(haba_blower_minutes${ix}).publish_state(blower_minutes);
+                  id(haba_blower_time${ix}).publish_state(run_time(blower_minutes));
+                  id(haba_pump_minutes${ix}).publish_state(reg[5]);
+                  id(haba_pump_time${ix}).publish_state(run_time(reg[5]));
                 }
               } else if (f[0] == 0x06 && f[1] == 0x10 && f[2] == 0x00 && (f[3] == 0x01 || f[3] == 0x0E) && len == size_t(9 + f[6])) {
                 // FC16 settings block: logged when it differs from the last one seen (the first comparison is against the baseline)
@@ -228,6 +235,18 @@ text_sensor:
           topic: "$mqtt_location/$mqtt_room/haba_phase${ix}"
           payload: !lambda |-
             return id(haba_phase${ix}).state;
+  - platform: template
+    name: "$room Haba Blower Time${ix}"
+    id: haba_blower_time${ix}
+    icon: mdi:fan-clock
+    update_interval: never
+    internal: true  # web page only (web_server.yaml has include_internal: true)
+  - platform: template
+    name: "$room Haba Pump Time${ix}"
+    id: haba_pump_time${ix}
+    icon: mdi:pump
+    update_interval: never
+    internal: true  # web page only (web_server.yaml has include_internal: true)
 
 binary_sensor:
   - platform: template
@@ -309,13 +328,19 @@ sensor:
     update_interval: never
     state_topic: $devicename/haba_reg_2002${ix}
   - platform: template
-    name: "$room Haba Float 2005${ix}"
-    id: haba_float_2005${ix}
-    icon: mdi:decimal
-    entity_category: diagnostic
-    accuracy_decimals: 1
+    name: "$room Haba Pump Minutes${ix}"
+    id: haba_pump_minutes${ix}
+    icon: mdi:timer-outline
+    unit_of_measurement: min
+    state_class: measurement  #! not total_increasing: the register dropped after a controller power cycle
+    accuracy_decimals: 0
     update_interval: never
-    state_topic: $devicename/haba_float_2005${ix}
+    state_topic: $devicename/haba_pump_minutes${ix}
+    on_value:
+      - mqtt.publish:
+          topic: "$mqtt_location/$mqtt_room/haba_pump_minutes${ix}"
+          payload: !lambda |-
+            return to_string(id(haba_pump_minutes${ix}).state);
   - platform: template
     name: "$room Haba Frames OK${ix}"
     id: haba_frames_ok_count${ix}
