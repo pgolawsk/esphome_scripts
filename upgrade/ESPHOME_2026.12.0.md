@@ -2,7 +2,7 @@
 
 Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
 
-> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **Flashed so far: esp12f-11, -15, -21, -25 (2026-12-23).**
+> **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). The other Mac was not checked. **Flashed so far: esp12f-11, -15, -21, -25 (2026-12-23), esp12f-10 (2026-12-28).**
 > **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
 > **Verification level:** the "Breaking Changes" list was read in full and checked against the repo with grep, `esphome config` and `esphome compile`. "All changes" (about 1000 entries) was filtered by the components this repo uses, titles only. Nothing was tested on hardware at the time of the analysis.
 
@@ -39,8 +39,8 @@ Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch release
 
 - **WPA3 compatible mode is off since 2026.12.1** (#24421). ESP-IDF 6 turned it on in 2026.12.0, and such a build cannot join an OpenWrt AP that sends only an RSNE Override 2 element. Off restores the 2026.11 behaviour: WPA2, WPA3 and mixed networks work as before. Our generated `sdkconfig` has it off (checked on esp32-06, -07, -36). `min_auth_mode: WPA2` is the lowest accepted mode, so WPA3 stays allowed; no config change. **Do not flash an ESP32 with 2026.12.0.** ESP8266 is not affected (no WPA3). Not tested on hardware.
 - **`esphome rotate-key` does not fit our setup.** It rotates the key of an `ota: encryption:` block; ours has `password:` only, and the command refuses a config without that block. The key planned for rotation is `api_key` (`api: encryption:`). ESPHome uses one key per device for both, so it is the same kind of key, but the command also refuses a secret shared with other configs, and all our devices share `api_key`. The rotation is therefore by hand: change the secret, flash each device, enter the new key in Home Assistant for each.
-  - OTA still works across the change: the upload tries the new `api_key`, the device rejects it, and ESPHome retries in plaintext with `ota_password`. This fallback is removed in **2027.3.0**, so rotate before that, or add `ota: encryption:` with `old_key:` first. Read in the source, not tested.
-  - Order: a device flashed before the rotation needs a second flash. Rotate before flashing the remaining devices, or do it as a separate pass after the rollout. Pawelo decides.
+  - OTA still works across the change: the upload tries the new `api_key`, the device rejects it, and ESPHome retries in plaintext with `ota_password`. This fallback is removed in **2027.3.0**, so rotate before that, or add `ota: encryption:` with `old_key:` first. Confirmed on hardware 2026-12-28 (esp12f-15, -10).
+  - Order: a device flashed before the rotation needs a second flash. Decided 2026-12-28: rotation started, see "api_key rotation, started 2026-12-28" below. -11, -21 and -25 were flashed before it and need a second flash.
 - **`waveshare_epaper` is removed in 2027.5.0.** PROD does not use it. Active users: `0_DEV/esp32_display_weact.yaml` and `0_DEV/esp32_display_ttgo.yml` (not compiled); `esp32_dev_display.yaml` moved to `deprecated/` (BACKLOG #91). `examples/esp32c3_dev__no_mqtt.yaml` only sets its log level. The rest are comments.
 - **Other 12.1 / 12.2 notes:** `esp32_camera_web_server` stops other sites from reading the stream (#24431, breaking; only `0_DEV/esp32_cam.yaml`); `remote_transmitter` timing fix on ESP8266 (#24500); BLE memory on Arduino 4 (#24451, not used). Nothing for the PROD devices to change.
 
@@ -72,7 +72,7 @@ Rigs first, simple before complex. Every flash needs Pawelo's OK.
 | 1 | esp12f-15 Upstairs | ESP8266 | **Flashed 2026-12-23 19:24**, no ESP8266 rig before it (documented skip). Watch until at least 2026-12-24 19:30. **Day check 2026-12-25: clean.** Reflashed 2026-12-28 17:34 with the rotated `api_key` and WiFi Channel (24 series) |
 | 2 | esp12f-21, esp12f-25 | ESP8266 | **Flashed 2026-12-23** (19:30 and 19:41) together with the full diagnostics set, both the same evening at Pawelo's request. 10 minutes each: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:00 (`scrape_samples_scraped` 27 and 32), before esp12f-10. **Day check 2026-12-25: -21 clean; -25 clean against its own baseline, see below**. WiFi Channel comes with their next flash: bump `version:` then |
 | 2 | esp12f-11 | ESP8266 | **Flashed 2026-12-23 20:11** with the full diagnostics set incl. WiFi Channel, at Pawelo's request. 10 minutes with the web UI open: 40 of 40 `/metrics` responses complete. Watch until at least 2026-12-24 20:30 (`scrape_samples_scraped` 35). **Day check 2026-12-25: clean.** Doorbell and gate still to be checked on site |
-| 3 | esp12f-10 Office | ESP8266 | Last of the ESP8266, after a clean day on the other four: heap, complete `/metrics`, light control |
+| 3 | esp12f-10 Office | ESP8266 | **Flashed 2026-12-28 17:37** (essentials set + WiFi Channel, rotated `api_key`). 10 minutes: 40 of 40 `/metrics` responses complete, 34 series. LED control from HA works. Day check due 2026-12-29 evening; lamp and wall switch not confirmed yet |
 | 4 | esp32-07 Sewage | ESP32-C3 | RS485 decoding |
 | 5 | esp32-36 Garage_Gate | ESP32-C3 (Arduino 4.0.0) | Gate relay, on site |
 | 6 | esp32-14 Salon | ESP32-S3 | IR remotes and audio, on site |
@@ -95,11 +95,11 @@ Prometheus raw samples (30 s scrape) from 3 minutes after each flash until 2026-
 - **Reboots:** no sign of any after the flashes. The reset reason stayed `Software/System restart` (a watchdog, exception or power-on reset would change it; another software restart would not). No `loop_time` spike (maximum 40 ms; a boot usually shows ~7 s, but the -25 flash itself was missed). No boot or MQTT reconnect lines in Loki; its newest ESP line is from 12-24 18:26, so the hours after that rest on Prometheus only. Uptime itself is not exported to Prometheus.
 - **Baseline limits:** -15 was also reflashed on 12-22 18:18 (2026.11.3), inside its baseline. Lower heap on -21 and -11 includes the full diagnostics set, added in the same flash.
 - **Warnings:** the `Socket operation failed` / `Remote closed at read magic` pairs on 12-24 14:08–14:25 also appear on -10, still on 2026.11.3, so they are not from this release.
-- **esp12f-10:** the condition "a clean day on the other four" is met. Its own 35.8 h to 12-25 07:15 on 2026.11.3: 0 of 4295 failed, 32 samples constant (expect 34 after the flash), heap free min 27 792 B, max block min 23 752 B. The flash still needs Pawelo's OK.
+- **esp12f-10:** the condition "a clean day on the other four" is met. Its own 35.8 h to 12-25 07:15 on 2026.11.3: 0 of 4295 failed, 32 samples constant (expect 34 after the flash), heap free min 27 792 B, max block min 23 752 B. Flashed 2026-12-28 17:37.
 
 ### esp12f-10 baseline before the flash (2026-12-28 17:12)
 
-Not flashed yet, still on 2026.11.3. Prometheus, last 3 days (30 s scrape):
+Measured on 2026.11.3, before the flash of 17:37. Prometheus, last 3 days (30 s scrape):
 
 - `/metrics`: 0 of 8640 scrapes failed, `scrape_samples_scraped` 32, constant (expect 34 after the flash)
 - Heap free min / median 29 472 / 32 440 B, max block min / median 25 288 / 26 824 B
@@ -110,8 +110,21 @@ Not flashed yet, still on 2026.11.3. Prometheus, last 3 days (30 s scrape):
 
 ### api_key rotation, started 2026-12-28
 
-`api_key` in `secrets.yaml` was replaced on the build Mac. Rotated on the device so far: **esp12f-15** (flashed 17:34; 24 series in `/metrics`, was 22, because WiFi Channel came along). All other devices still run the old key until their next flash.
+`api_key` in `secrets.yaml` was replaced on the build Mac. Rotated on the device so far: **esp12f-15** (flashed 17:34; 24 series in `/metrics`, was 22, because WiFi Channel came along) and **esp12f-10** (flashed 17:37). HA is connected to both with the new key (`HA Connected` is on). All other devices still run the old key until their next flash.
 
 - The OTA fallback works on hardware: the device rejected the new key, the uploader retried in plaintext with `ota_password`, and the upload succeeded.
 - Home Assistant is rejected until the new key is entered for that device.
 - The other Mac needs the new `secrets.yaml` before it flashes anything, or it brings the old key back.
+
+### Five-day view of the other ESP8266 (2026-12-28 17:20)
+
+Since each flash of 2026-12-23, about 118 h. Every answered scrape was complete on all four; no sign of a reboot.
+
+| Device | Failed scrapes | Lowest max block | Note |
+|--------|------|------|------|
+| esp12f-21 | 0 of 14 135 | 25 008 B | clean |
+| esp12f-11 | 1 of 14 053 | 23 528 B | clean |
+| esp12f-15 | 11 of 14 147 | 10 216 B (12-27) | 10 of 11 failures between 00:00 and 01:00 on 12-26, 12-27 and 12-28; median max block fell from 27 016 to 21 032 B on 12-27. Reflashed 12-28, so the fragmentation starts from zero |
+| esp12f-25 | 31 of 14 113 | 8 192 B (12-28) | 19 failures on 12-28 between 10:00 and 17:00; the rest mostly around 00:30. Within its range before the flash, but the improvement did not last |
+
+Both weaker devices have the lowest RSSI (−71 and −77 dBm) and reconnected to MQTT around 00:32 on 12-27 (-15) and 12-28 (-25). A network event at that hour is a guess, not confirmed.

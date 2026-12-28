@@ -60,6 +60,7 @@ ESP8266 total RAM 81 920 B, flash 1 044 464 B.
 | 2026-12-23 | 2026.12.2 | esp12f-21 Underfloor | + full `set_diagnostics.yaml` | 39 496 B (48.2%) | 554 848 B (53.1%) | +2 012 B RAM vs the row above for this device; **flashed OTA (PROD)** 19:30 |
 | 2026-12-23 | 2026.12.2 | esp12f-25 AquariumWindow | + full `set_diagnostics.yaml` | 39 752 B (48.5%) | 554 640 B (53.1%) | +1 364 B RAM vs the row above for this device; **flashed OTA (PROD)** 19:41 |
 | 2026-12-28 | 2026.12.2 | esp12f-15 Upstairs | + `wifi_channel.yaml` (now in the full set), rotated `api_key` | 38 236 B (46.7%) | 508 748 B (48.7%) | +112 B RAM vs 2026-12-23; **flashed OTA (PROD)** 17:34 |
+| 2026-12-28 | 2026.12.2 | esp12f-10 Office | essentials set + `wifi_channel.yaml`, rotated `api_key` | 37 968 B (46.3%) | 548 184 B (52.5%) | −380 B RAM vs 2026.11.3 (38 348 B); **flashed OTA (PROD)** 17:37 |
 
 **Full diagnostics on ESP8266 (2026-12-23, decision input).** Live readings on 2026.11.3 (Prometheus, 9 days to 2026-12-23), before the change:
 
@@ -195,8 +196,9 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-25 | 2026.12.2 | esp12f-25 AquariumWindow, **day check** | 35.5 h since flash, min–max | 26 752–32 288 B | 12 504–28 472 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
 | 2026-12-25 | 2026.12.2 | esp12f-11 Entrance_Entry, **day check** | 35.0 h since flash, min–max | 28 080–31 776 B | 23 528–27 952 B | see `ESPHOME_2026.12.0.md`, ESP8266 day check |
 | 2026-12-28 | 2026.12.2 | esp12f-15 Upstairs, **flashed OTA (PROD)** 17:34 (hash 0x510a1603) | ~1.5 min after boot | 35 792 B | 31 944 B | early sample; `/metrics` 3 163 B / 24 series, complete; RSSI −63, channel 11 |
+| 2026-12-28 | 2026.12.2 | esp12f-10 Office, **flashed OTA (PROD)** 17:37 (hash 0x585cc00e) | 1–11 min after boot, min–max | 30 856–33 976 B | 28 784–28 784 B | early samples; before the flash (3 days, 2026.11.3) min / median 29 472 / 32 440 B and 25 288 / 26 824 B; `/metrics` 4 078 B / 34 series, 40 of 40 complete; replay 789 B, 0 dropped; RSSI −63, channel 11 |
 
-esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
+**2026-12-28: esp12f-10 and -15 reflashed on 2026.12.2 (rows above); their reading after ≥ 2 h of uptime is open.** Earlier: esp12f-10 Office: flashed 2026-12-13 on 2026.11.3 (rows above). **Open: record heap and `/metrics` again after ≥ 2 h of uptime** (also for -15/-25/-21/-11, whose first samples were taken right after boot). The `loop_time` of ~7.9 s on -11/-21 is the first sample after boot (it includes setup and the Wi-Fi connect); later samples are back to 18–24 ms. -21 and -11 were reflashed at 10:51 with `fast_connect: false` (rows above).
 
 ## Experiment: boot log buffer (2026-11-21, esp12f-29)
 
