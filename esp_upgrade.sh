@@ -33,6 +33,7 @@
 # FLUX, 20261215, esp32-07 renamed Septic to Sewage (1_UAT/esp32-07_Sewage.yaml); compile line updated
 # FLUX, 20261219, esp32-07 compile-line comment: stage 1 (both SHT30 in the box, RCWL-1670 later)
 # FLUX, 20261222, esp32-07 Sewage promoted to PROD: run line on 2_PROD/esp32-07_Sewage.yaml, UAT compile line removed
+# FLUX, 20261228, added esp32-41 (ESP32-S3 N16R8 MINI Nano test board) run line on 0_DEV/esp32s3mininano_dev.yaml
 
 #*###########################
 #* Check Python VENV
@@ -142,6 +143,7 @@ esphome -s devicename esp32-32 -s updates 15s -s room Test32c3rgb -s mqtt_locati
 esphome -s devicename esp32-33 -s updates 1min -s room Test32s3rgb -s mqtt_location measures -s mqtt_room test32s3rgb run 0_DEV/esp32s3_dev.yaml
 esphome -s devicename esp32-34 -s updates 1min -s room Test32s2 -s mqtt_location measures -s mqtt_room test32s2 run 0_DEV/esp32s2_dev.yaml
 esphome -s devicename esp32-36f -s updates 30s -s room Salon -s mqtt_location flat -s mqtt_room salon run 0_DEV/esp32c6_dev.yaml
+esphome -s devicename esp32-41 -s updates 1min -s room Test32s3nano -s mqtt_location measures -s mqtt_room test32s3nano run 0_DEV/esp32s3mininano_dev.yaml  # ESP32-S3 N16R8 MINI Nano, .nam
 esphome -s devicename esp32-45f -s updates 1min -s room Test32c5 -s mqtt_location flat -s mqtt_room test32c5 run 0_DEV/esp32c5_dev.yaml  # ESP32-C5 super mini (dual-band Wi-Fi), .nam
 esphome -s devicename esp32-37 -s updates 1min -s room Test32s3mini -s mqtt_location measures -s mqtt_room test32s3mini run 0_DEV/esp32s3supermini_dev.yaml
 esphome -s devicename esp32-38 -s updates 1min -s room Test32ttgo -s mqtt_location measures -s mqtt_room test32ttgo run 0_DEV/esp32_display_ttgo.yaml

@@ -65,6 +65,17 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 
 - Same Toyota trip: −72.5 dBm before, −79.9 without the car, −75.0 after it came back. Not explained (the car may reflect the signal); all levels are fine for this device. `[OURS 2026-12-21 · ESPHome 2026.11.3 · Prometheus]`
 
+## ESP32-S3
+
+### ESP32-S3 N16R8 MINI Nano — esp32-41 (`0_DEV/esp32s3mininano_dev.yaml`, flat, ceramic antenna as delivered)
+
+- Read from the chip: ESP32-S3 QFN56 rev v0.2, embedded PSRAM 8 MB (AP_3v3), flash 16 MB (manufacturer b3, device 4018). Boots with `flash_size: 16MB` + `psram: octal`; free PSRAM 7.38 MB. `[OURS 2026-12-28 · ESPHome 2026.12.2 · esptool, /metrics]`
+- First flash: the factory firmware shows up as USB `303a:4001` and esptool cannot reset it into the bootloader. Hold BOOT, short press RST, release BOOT; the port name changes. `[OURS 2026-12-28 · ESPHome 2026.12.2 · esptool]`
+- After that flash the board stays in the bootloader (`waiting for download`) in spite of the RTS reset: one short press of RST starts the firmware. `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log]`
+- First Wi-Fi attempt to SENSORS fails ("Authentication Failed"), the retry connects ~4 s later, as on esp32-07. RSSI −49 dBm on channel 11 at the desk. `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log, /metrics]`
+- WS2812 RGB LED on GPIO48 works, red shows as red (`channel_colors: GRB`, `rmt_symbols: 48`). `[OURS 2026-12-28 · ESPHome 2026.12.2 · Pawelo]`
+- Boot log asks for `flash_chip: generic` (not set yet). `[OURS 2026-12-28 · ESPHome 2026.12.2 · device serial log]`
+
 ## ESP32
 
 ### ESP32 — esp32-35 (`2_PROD/esp32-35_Pump_Garage.yaml`, built-in antenna, in the garage, AP puli)

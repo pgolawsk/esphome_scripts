@@ -1,0 +1,80 @@
+---
+# * ESP32s3 sensor board script name reflecting configuration esp32_MMmm_SSss__PP.yaml
+# * Please read README.md for details
+# * For pinout see: file://../pinouts/ESP32s3_mini_nano_back.jpg
+# * Board: ESP32-S3 N16R8 MINI Nano (22 x 32 mm, 16 MB flash, 8 MB octal PSRAM, ceramic antenna + IPEX connector)
+# NOTE: GPIO26 and GPIO33-GPIO37 are taken by the octal PSRAM
+###
+# FLUX, 20261228, created as a generic dev script for the ESP32-S3 MINI Nano, based on esp32s3supermini_dev.yaml (board, debug and wifi sensors, buttons, RGB LED; no peripherals)
+
+# ! run with this command to override substitutions
+# esphome -s devicename espXX -s updates 1min -s room <Room name> -s mqtt_room <room> run esp32_MMmm_SSss__PP.yaml --device 192.168.x.x
+# here are default values if those are not given via command line
+
+substitutions:
+  devices: "DEV Kit"
+  version: "20261228"
+
+  # required by ../includes/board_esp32s3.yaml script
+  framework_type: esp-idf  # "arduino" or "esp-idf"
+  flash_size: 16MB  # One of 2MB, 4MB, 8MB, 16MB or 32MB
+
+  devicename: esp32-xx
+  updates: "30s"
+  room: Room  # friendly name of room to display in HA/Web
+  # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
+  # by default it's also published under <devicename>/<id_sensor>
+  mqtt_location: home
+  mqtt_room: room
+
+# Override some settings included below in _board_ setup
+<<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
+# wifi: default (wifi.yaml via board). To switch — see includes/wifi.yaml header for variants.
+<<: !include ../includes/api_services.yaml  # WARN: this is to expose services like scan_wifi (results in scan_results sensor)
+
+# Include basics of a board
+<<: !include {file: ../includes/board_esp32s3.yaml, vars: {}}
+<<: !include {file: ../includes/psram.yaml, vars: {mode: "octal"}}  # "quad' for 2MB, "octal" for 4-8MB PSRAM
+
+# Include interfaces needed
+<<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+
+text_sensor:
+  - !include ../sensors/text_uptime.yaml
+  - !include ../sensors/text_uptime_boot.yaml
+  - !include ../sensors/text_version.yaml
+  - !include ../sensors/text_wifi_info.yaml
+
+  # DEBUG component
+  - !include ../sensors/text_debug.yaml
+
+binary_sensor:
+  # HA Connected
+  - !include ../sensors/binary_ha_connected.yaml
+
+sensor:
+  - !include ../sensors/temp_internal.yaml
+  - !include ../sensors/uptime.yaml
+  - !include ../sensors/uptime_boot.yaml
+  - !include ../sensors/wifi_signal.yaml
+  - !include ../sensors/wifi_strength.yaml
+  - !include ../sensors/wifi_channel.yaml
+
+  # DEBUG component
+  - !include ../sensors/debug_with_psram.yaml
+
+button:
+  # Restart, reset and shutdown buttons
+  - !include {file: ../buttons/restart_button.yaml}
+  # for _dev.yaml scripts include additional buttons
+  - !include {file: ../buttons/safe_mode_restart_button.yaml}
+  - !include {file: ../buttons/factory_reset_button.yaml}
+  - !include {file: ../buttons/shutdown_button.yaml}
+
+  # Scan Wifi button (require wifi_info text sensor to be present to display results)
+  # WARN: Performing the scan will disconnect device from current WiFi
+  - !include {file: ../buttons/scan_wifi_button.yaml}
+
+light:
+  # LED RGB (GPIO48, confirmed by Pawelo 20261228)
+  - !include {file: ../lights/led_rgb.yaml, vars: {ix: "", gpio: "GPIO48", entity_category: "", rmt_symbols: 48}}  # note: rmt_symbols block size is 48 symbols, for regular esp32 and S2 it's 64 symbols

@@ -118,6 +118,28 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
   > 1. Short press RST (RESET)
   > 1. Release 0 (BOOT) after a few seconds (to allow computer to recognize USB)
 
+- 4x **ESP32-S3 N16R8 MINI Nano** (22 x 32 mm, usb-c, silkscreen `ESP32-S3_MINI_Nano`) (+4 on 2026-12-28)
+
+  ![ESP32-S3 MINI Nano back with pin labels](pinouts/ESP32s3_mini_nano_back.jpg "ESP32-S3 MINI Nano, back with pin labels (labels read with the USB-C at the bottom)")
+
+  ![ESP32-S3 MINI Nano front](pinouts/ESP32s3_mini_nano_front.jpg "ESP32-S3 MINI Nano, front with dimensions")
+
+  > Double pin rows on both sides (2 x 11 each). Labels on the back, USB-C at the bottom, from top to bottom:
+  >
+  > - Left pair: IO3/IO1, IO2/IO4, IO5/IO6, IO45/TX, IO42/RX, IO41/IO46, IO40/IO39, IO38/IO36, IO37/IO35, IO34/IO33, IO47/IO48.
+  > - Right pair: EN/IO0, IO8/IO7, IO10/IO9, IO12/IO11, IO14/IO13, IO16/IO15, IO18/IO17, IO26/IO21, 3V3/3V3, GND/GND, VIN/VIN.
+  >
+  > Notes:
+  >
+  > - 16 MB flash, 8 MB PSRAM (octal, `psram.yaml` mode `octal`), chip rev v0.2: read from the first board (esp32-41). [AliExpress 1005012880620266](https://www.aliexpress.com/item/1005012880620266.html)
+  > - Do not use IO26 and IO33-IO37: taken by the PSRAM. IO0, IO3, IO45, IO46 are strapping pins.
+  > - GPIO48 is connected to RGB LED (WS2812). BOOT and RST buttons.
+  > - Two antennas: ceramic and IPEX connector. In the listing photo a 0 ohm resistor (R2/R3) seems to select the ceramic one: check before using an external antenna.
+  > - Which label of a pair is the outer hole is not marked: check with a multimeter before soldering.
+  > - Planned for esp32-35 (Pump), spring 2027.
+  >
+  > WARNING: To flash this board for the first time: hold BOOT, short press RST, release BOOT; after the flash press RST once.
+
 - 1x **ESP32-S3 N16R8**
 
   ![ESP32-S3 WROOM-2 pinout image](pinouts/ESP32s3-WROOM-2_pinout.jpg "ESP32-S3 WROOM-2 pinout")
