@@ -1,0 +1,84 @@
+---
+# * ESP32-C3 (super mini plus) test board for the Attic: SHT30 probe, BME280, BH1750 and DS18B20 "Solar"; runs at the flat first, later replaces the ESP32-WROOM-32 of esp32-39
+# * Please read README.md for details
+# * For pinout see: file://../pinouts/ESP32c3_pinout_front.jpeg and file://../pinouts/ESP32c3_pinout_back.jpeg
+# * Pin board: file://../pinouts/esp32-c3-super-mini-breakout-expansion-board.jpg
+#! Never power the board from USB and from the 230 V to 3.3 V converter at the same time
+#! GPIO2, GPIO8 and GPIO9 stay free: strapping pins (GPIO8 also drives the RGB LED, GPIO9 is the BOOT button)
+###
+# FLUX, 20261229, created from 2_PROD/esp32-39_Attic.yaml for an ESP32-C3 super mini plus (same board type as esp32-07): same sensors, I2C moved from GPIO21/22 to GPIO21/20, 1-Wire from GPIO19 to GPIO3; own name and flat/test39 topics during the test
+
+#? To turn it into esp32-39 in the attic: devicename esp32-39, room Attic, mqtt_location home, mqtt_room attic, then this file replaces 2_PROD/esp32-39_Attic.yaml
+# ! run with this command: esphome run 1_UAT/esp32-39f_Test39.yaml --device esp32-39f.nam
+# here are default values if those are not given via command line
+substitutions:
+  devices: "Temperature and Humidity via SHT30 probe, Temperature, Humidity and Pressure via BME280, Illuminance via BH1750, Temperature via DS18B20"
+  version: "20261229"
+  fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect
+
+  # required by ../includes/board_esp32_variant.yaml script
+  framework_type: esp-idf  # "arduino" or "esp-idf"
+  board_variant: "c3"  # empty for ESP32, other values to display like c3, c6, s2, s3
+  board: "esp32-c3-devkitm-1"
+
+  devicename: esp32-39f
+  updates: "1min"
+  room: Test39  # friendly name of room to display in HA/Web
+  # this is ADDITIONAL topic and sub-topic for MQTT - it publishes under <topic>/<sub-topic>/<sensor>
+  # by default it's also published under <devicename>/<id_sensor>
+  mqtt_location: flat
+  mqtt_room: test39
+
+# Override some settings included below in _board_ setup
+<<: !include ../includes/time_sntp_with_sun.yaml  # WARN: this is to make sunrise and sunset sensor to be updated on every time sync event
+<<: !include {file: ../includes/logger.yaml, vars: {level: INFO, baud_rate: 115200}}  # WARN: override default log level to specific one
+# wifi: default (wifi.yaml via board). To switch — see includes/wifi.yaml header for variants.
+
+# Include basics of a board
+<<: !include {file: ../includes/board_esp32_variant.yaml, vars: {}}
+
+# Include interfaces needed
+<<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
+<<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO21", scl: "GPIO20"}}
+<<: !include {file: ../interfaces/one_wire.yaml, vars: {wire_id: "ow_a", gpio: "GPIO3"}}
+
+packages:
+  diagnostics: !include ../includes/set_diagnostics.yaml
+
+text_sensor:
+  # Sun component
+  - !include ../sensors/text_sun_sunrise.yaml
+  - !include ../sensors/text_sun_sunset.yaml
+  - !include ../sensors/text_sun_time_of_day.yaml
+  - !include ../sensors/text_sun_direction.yaml
+
+binary_sensor:
+  # HA Connected
+  - !include ../sensors/binary_ha_connected.yaml
+
+sensor:
+  - !include ../sensors/temp_internal.yaml
+
+  # Sun component
+  - !include ../sensors/sun_elevation.yaml
+  - !include ../sensors/sun_azimuth.yaml
+
+  # Temperature Dallas sensor
+  - !include {file: ../sensors/temp_ds18b20.yaml, vars: {ix: "Solar", wire_id: "ow_a", address: "0x515b56c21e64ff28", min_temp: -15, max_temp: 85}}
+
+  # Temperature and Humidity sensor
+  - !include {file: ../sensors/temp_hum_sht3x.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x44"}}
+
+  # Temperature, Humidity and Pressure sensor (pressure_offset was set for the attic)
+  - !include {file: ../sensors/temp_hum_press_bme280.yaml, vars: {ix: "Box", bus_id: "bus_a", address: "0x76", temp_offset: 0.0, hum_offset: 0.0, pressure_offset: 8.5}}
+
+  # Illuminance sensor
+  - !include {file: ../sensors/lux_bh1750.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x23"}}
+
+button:
+  # Restart, safe mode and factory reset come from packages: diagnostics
+  - !include {file: ../buttons/shutdown_button.yaml}
+
+  # Scan Wifi button (require wifi_info text sensor to be present to display results)
+  # WARN: Performing the scan will disconnect device from current WiFi
+  - !include {file: ../buttons/scan_wifi_button.yaml}

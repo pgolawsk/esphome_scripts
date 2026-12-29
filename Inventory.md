@@ -61,7 +61,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
   ![ESP32-C3 super-mini pinout back image](pinouts/ESP32c3_pinout_back.jpeg "ESP32-C3 super-mini pinout back")
   ![ESP32-C3 super-mini pinout front image](pinouts/ESP32c3_pinout_front.jpeg "ESP32-C3 super-mini pinout front")
 
-- 3x (-1) **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14; -1 for esp32-07 Sewage)
+- 2x (-2) **ESP32-C3 super mini plus** (RGB led + IPEX option) (+2 on 2026-12-14; -1 for esp32-07 Sewage, -1 for esp32-39f test board)
 
   > Pinout is the same as ESP32-C3 super mini.
   >
@@ -301,7 +301,7 @@ Author: Pawel Golawski, <pawel.golawski@2com.pl>
 
 - 1x ESP12 development board, fits ESP12E, ESP12F
 - 1x ESP32 development board
-- 7x (-1) ESP32C3 pin board (+2 on 2026-12-14; require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
+- 6x (-2) ESP32C3 pin board (+2 on 2026-12-14; -1 for esp32-39f test board; require ESP32C3 supermini, ESP32C3 supermini plus, ESP32S6 supermini, ESP32S3 supermini)
   ![ESP32C3 expansion board](pinouts/esp32-c3-super-mini-breakout-expansion-board.jpg "ESP32C3 expansion board")
 - 1x ESP32C6 pin board
 
@@ -484,6 +484,8 @@ Components:
 - Script `file://./2_PROD/esp32-39_Attic.yaml`
 
 ESP32 board with Temperature, Humidity, Pressure and Illuminance sensors. Powered from 230V.
+
+> Taken down 2026-12-21. Replacement being prepared as esp32-39f (`file://./1_UAT/esp32-39f_Test39.yaml`, not flashed yet): 1x ESP32-C3 super mini plus on 1x ESP32C3 pin board, sensors and power supply taken over from this device.
 
 Components:
 
