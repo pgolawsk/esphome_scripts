@@ -86,6 +86,10 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - The **Toyota** makes no measurable difference: −84.2 dBm before it left, −83.8 without it, −83.5 after it came back (one trip of ~18 min, times taken from the garage light). `[OURS 2026-12-21 · ESPHome 2026.5.3 · Prometheus, car from Pawelo]`
 - AP cf-ew72 does not hold this board: it joined twice during the Skoda outage and dropped after 7 min and after 50 s. `[OURS 2026-12-18 · ESPHome 2026.5.3 · AP syslog]`
 
+### ESP32 — esp32-05 (`2_PROD/esp32-05_Shades_WinterGardenUpp.yaml`, shades)
+
+- I2C bus_a (GPIO21/22: BME680, LTR390) stalls now and then and recovers without a restart: `i2c.master: I2C hardware timeout detected` about 25 times a minute, LTR390 returns no data, BME680 values freeze. bus_b (SHT41) kept working during the last one. Seen 2026-11-16 09:12-17:39 (no log lines 12:21-12:31), 2026-12-21 14:12-14:20 and 2026-12-28 20:18-20:31, so on both sides of the 2026.12.2 flash. BME680, LTR390 and BH1750 (bus_b) also reported `Communication failed` on 2026-09-20 (`upgrade/ESPHOME_2026.8.2.md`); whether that is the same fault is not known. Cause not known. `[OURS 2026-12-29 · ESPHome 2026.8.2 / 2026.11.3 / 2026.12.2 · Loki + Prometheus, FLUX]`
+
 ### ESP32-WROOM-32 (rev 1.1, bare module on a solder board) — esp32-39 (`2_PROD/esp32-39_Attic.yaml`, external antenna, taken down 2026-12-21)
 
 - 3V3 at the board read 0 V while the converter gave 3.32 V; after the wires were moved the board got 3.2 V, and touching the wires caused two "power-on event" resets. A bad contact on 3V3, GND or EN is likely, not proven. `[OURS 2026-12-21 · ESPHome 2026.8.2 → 2026.11.3 · Pawelo + device log]`
