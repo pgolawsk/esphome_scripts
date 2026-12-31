@@ -1,3 +1,6 @@
+---
+description: Close a FLUX session - check for open work, stop background tasks (also on devices), reply to Larry, commit and push, suggest a session name. Use when Pawelo or Larry asks to close the session.
+---
 # Close Session
 
 Run this at the end of every FLUX session — also when Larry sends `/close_session` into a `larry-flux` tmux session (PKA SOP006 §7a).

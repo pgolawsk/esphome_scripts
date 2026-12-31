@@ -82,8 +82,8 @@ PKA-side pipeline notes are kept in the user's external PKA directory (outside t
 
 1. **Case-mismatch `!include` references** — works on macOS (case-insensitive APFS), fails on Linux/CI/Docker. Always preserve exact filename case.
 2. **Override-by-order silent breakage** — multiple `<<: !include` at root: first key wins, not last. Override include must come *before* the board include. (See `AGENTS.md` § YAML Override Mechanism.)
-3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default 2026.11.0, because the shared logger/mqtt includes need it; only `board_esp32__water_pump.yaml` keeps 2026.4.0 for the pinned 5.3 Pump); a new board file must do the same or the pin is silently ignored.
-4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `fast_connect: true`, `reboot_timeout: 45min`; a BSSID lock example is in `deprecated/wifi__bssid.yaml`.
+3. **`esphome_min_version` must be consumed by the board include** — every `includes/board_*.yaml` wires `min_version: ${esphome_min_version | default(...)}` (default 2026.11.0, because the shared logger/mqtt includes need it; `board_esp32__water_pump.yaml` defaults to 2026.4.0; the pinned Pump sets its own value in the device file); a new board file must do the same or the pin is silently ignored.
+4. **WiFi flapping on cheap APs** — set `power_save_mode: none`, `min_auth_mode: WPA2`, `reboot_timeout: 45min`; a BSSID lock example is in `deprecated/wifi__bssid.yaml`. `fast_connect` is set per device: `wifi.yaml` defaults to `true`, and most PROD devices set `fast_connect: false` in substitutions so the AP is re-picked on every connect instead of using the saved BSSID.
 5. **MQTT keepalive too low** — set `keepalive: 60s`; `reboot_timeout: 0s` so a broker outage doesn't reboot the device.
 6. **OOM on prometheus `/metrics`** — long entity lists or `light:` definitions can break ESP8266; merge entities, use `web_server_basic.yaml` (no `sorting_groups`; `web_server_version` 2, or the deprecated 1) or accept v3 with the custom prometheus PR. Don't add `friendly_name`/`area:` on ESP12F.
 7. **Sharing I2S buses** — I2S audio + I2S sound level meter cannot coexist on one device. Pick one path.
@@ -110,7 +110,7 @@ Current ESPHome version: see `upgrade/COMPONENTS.md`. macOS workstation — case
 |---|---|
 | `board_esp8266.yaml` | All ESP12F devices. Loads wifi/api/ota/logger/web_server v3/time_sntp/sun/prometheus/mqtt. `friendly_name`/`area:` deliberately commented (RAM). |
 | `board_esp32.yaml` | ESP32 classic (WROOM). Has `minimum_chip_revision`. Default for new ESP32 devices. |
-| `board_esp32__water_pump.yaml` | Specialty board for esp32-35: declares `globals_watertotal_*`, FRAM-restored. Boots into HA total-fetch lambdas. |
+| `board_esp32__water_pump.yaml` | Water-meter board with built-in `global_water_total_*` and display globals. Used only by `0_DEV/esp32_THIWdb_SBYr.yaml`; esp32-35 uses `board_esp32.yaml` + `globals_water_totals_restore.yaml`. |
 | `board_esp32s3.yaml` | ESP32-S3 with PSRAM + audio sdkconfig tuning. Wires `min_version: ${esphome_min_version}` and `board_build.arduino.memory_type: qio_opi`. Used by Salon (esp32-14) and S3 dev boards. |
 | `board_esp32_variant.yaml` | C3/S2/S3 variants — same as `board_esp32.yaml` but **without** `minimum_chip_revision` (those chips don't support it). |
 | `board_esp32c6.yaml` | ESP32-C6 only: split from the variant file because C6 does not support `sram1_as_iram: true` and has a single I2C interface. |
@@ -129,7 +129,7 @@ Current ESPHome version: see `upgrade/COMPONENTS.md`. macOS workstation — case
 | `esp15` | `esp12f-15_Upstairs.yaml` | ESP12F | arduino (n/a) | Minimal: BME280 only. |
 | `esp21` | `esp12f-21_Underfloor.yaml` | ESP12F | arduino (n/a) | SHT30 + 2× DS18B20. 12 V mains-converter power. |
 | `esp25` | `esp12f-25_AquariumWindow.yaml` | ESP12F | arduino (n/a) | SHT30 + TCS3472. 12 V alarm-bus power. |
-| `esp35` | `esp32-35_Pump_Garage.yaml` | ESP32 classic + water_pump | **arduino** | Water pulse counter, FRAM total persistence, 2.90" e-paper, dual MQTT room. FRAM component compatibility is version-bound: see the `#!` note in `board_esp32__water_pump.yaml` and the version-pin comments in the device file. *Arduino because FRAM driver works without deprecation warnings on Arduino; esp-idf path has issues.* |
+| `esp35` | `esp32-35_Pump_Garage.yaml` | ESP32 classic | **arduino** | Water pulse counter, FRAM total persistence, 2.90" e-paper, dual MQTT room. FRAM component compatibility is version-bound: see the version-pin comments in the device file. *Arduino because FRAM driver works without deprecation warnings on Arduino; esp-idf path has issues.* |
 | `esp36` | `esp32-36_Garage_Gate.yaml` | ESP32-C3 supermini (variant) | **arduino** | BME680 + BH1750 + gate relay. 230 V transformer. Uses `board_esp32_variant.yaml` (C3 drops `minimum_chip_revision`). *Arduino because esp-idf path was unstable on this device — switched back manually.* |
 | `esp39` | `esp32-39_Attic.yaml` | ESP32 classic | esp-idf | DS18B20 + BME280 + BH1750 + SHT30 waterproof probe. 230 V Hi-Link. |
 
@@ -179,7 +179,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 - `buttons/`: `restart`, `factory_reset`, `safe_mode_restart`, `shutdown`, `scan_wifi`, `door`, `display`, `display_page`, `log_sensor_value`, `save/reset_watertotal`, `voice_assistant`, `wake-on-lan`, plus IR remote sets `set_<remote>_ir_remote[_rest].yaml` and `rc_nec_button` / `rc_lg_button`.
 - `covers/`: `door_cover.yaml`, `set_door_cover.yaml` (canonical with `!extend` on Garden Gateway).
 - `fans/`: `fan_on_relay.yaml`.
-- `i2s/`: `i2s_audio`, `media_player`, `mic`, `speaker`, `set_i2s_media_player`, `set_i2s_voice_assistant[_microWW]`, `set_i2s_sound_level_meter`, `voice_assistant_*`.
+- `i2s/`: `i2s_audio`, `media_player`, `mic`, `speaker`, `set_i2s_media_player`, `set_i2s_voice_assistant[_microww]`, `set_i2s_sound_level_meter`, `voice_assistant_*`.
 - `selects/`: `display_cycle_interval.yaml`.
 
 ### Tools & scripts
@@ -188,7 +188,7 @@ Each alias also has a `dev` name (e.g. `esp15dev`) that flashes the `0_DEV/` cop
 - `esp_setup.sh` — workstation bootstrap (venv + esphome install).
 - `esp_upgrade.sh` — convenience wrapper around the upgrade SOP.
 - `install_fonts.sh` — copies/refreshes font files into `fonts/`.
-- `pt02_rs485_setup.sh` — one-off init for an RS485 device.
+- `pt02_rs485_setup.sh` — obsolete 2022 attempts that never connected; the working PT02 setup is in `docs/devices/pt02_modbus_registers.md`.
 - `tools/yamllint_fix.py` — targeted auto-fix for legacy yamllint violations (braces, brackets, comment spacing) safe for embedded `lambda:` blocks. Run before re-running `pre-commit`.
 - `scripts/interval_display_cycle_pages[_with_lux].yaml` — reusable page-cycle pattern for e-paper devices.
 

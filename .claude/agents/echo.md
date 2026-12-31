@@ -45,8 +45,9 @@ For RENAME:
 [ ] esp_setup.sh — if device appears in setup commands, filename matches?
 [ ] AGENTS.md — Device Aliases table (if device listed there), entry updated?
 [ ] README.md — if device is mentioned, updated?
-Note: Inventory.md is NOT a rename satellite. It tracks sensor/component stock
-counts by quantity, not device filenames. Rename does not affect stock.
+[ ] Inventory.md — `file://./2_PROD/...` script link in the device's section
+    ("Device configurations") matches the new name? Stock counts do not change
+    on a rename.
 
 For CREATE (new device added):
 [ ] .dir_aliases — new alias added (PROD + dev variant)?
@@ -63,9 +64,9 @@ For DELETE (device removed/moved to deprecated/):
 [ ] Inventory.md — sensor/component counts incremented (hardware returned to stock)?
 ```
 
-`Inventory.md` tracks hardware stock counts (sensors, boards by quantity). Creating a device decrements stock, purchases increment it; a rename does not affect it.
+`Inventory.md` tracks hardware stock counts (sensors, boards by quantity). Creating a device decrements stock, purchases increment it; a rename leaves the counts unchanged, but the script link must be updated.
 
-A device that serves a secondary room uses the `_RoomA_RoomB.yaml` schema (see AGENTS.md → "File Naming Conventions"). A rename to that schema cascades to `.dir_aliases`, `AGENTS.md`, `esp_upgrade.sh` and, when listed there, `esp_setup.sh`.
+A device that serves a secondary room uses the `_RoomA_RoomB.yaml` schema (see AGENTS.md → "File Naming Conventions"). A rename to that schema cascades to `.dir_aliases`, `AGENTS.md`, `esp_upgrade.sh`, `Inventory.md` (script link) and, when listed there, `esp_setup.sh`.
 
 ### H2 — Alias parameters changed
 
@@ -110,7 +111,7 @@ Trigger: `Inventory.md` modified.
 [ ] Do the updated counts remain non-negative (no negative stock)?
 ```
 
-**Structure note:** `Inventory.md` does not have per-device sections or `file://` links. H5 checks that the **direction** of the count change aligns with whether a device was created or deleted in the same commit.
+**Structure note:** `Inventory.md` has stock counts ("Stock inventories") and per-device sections, most with a `file://./2_PROD/...` script link ("Device configurations"). H5 checks that the **direction** of the count change aligns with whether a device was created or deleted in the same commit.
 
 ### H6 — YAML version-history not updated
 
@@ -127,7 +128,7 @@ Trigger: any device YAML in `0_DEV/`, `1_UAT/`, or `2_PROD/` modified.
 
 | File changed | Satellite files to check |
 | --- | --- |
-| `2_PROD/<device>.yaml` (rename) | `.dir_aliases`, `esp_upgrade.sh`, `esp_setup.sh`, `AGENTS.md`, `README.md` |
+| `2_PROD/<device>.yaml` (rename) | `.dir_aliases`, `esp_upgrade.sh`, `esp_setup.sh`, `Inventory.md` (script link), `AGENTS.md`, `README.md` |
 | `2_PROD/<device>.yaml` (create) | `.dir_aliases`, `esp_upgrade.sh`, `esp_setup.sh`, `Inventory.md` (decrement stock), `AGENTS.md`, `README.md` |
 | `2_PROD/<device>.yaml` (delete) | `.dir_aliases`, `esp_upgrade.sh`, `esp_setup.sh`, `Inventory.md` (increment stock), `AGENTS.md` |
 | `2_PROD/<device>.yaml` (content edit) | version-history block in same file; `esp_upgrade.sh` if substitutions change |
