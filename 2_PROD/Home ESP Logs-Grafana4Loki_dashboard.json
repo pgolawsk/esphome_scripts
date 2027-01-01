@@ -1091,7 +1091,7 @@
         "type": "loki",
         "uid": "${DS_LOKI}"
       },
-      "description": "Key logs exclude Dallas sensor warnings",
+      "description": "",
       "gridPos": {
         "h": 20,
         "w": 24,
