@@ -7,13 +7,14 @@
 #! GPIO2, GPIO8 and GPIO9 stay free: strapping pins (GPIO8 also drives the RGB LED, GPIO9 is the BOOT button)
 ###
 # FLUX, 20261229, created from 2_PROD/esp32-39_Attic.yaml for an ESP32-C3 super mini plus (same board type as esp32-07): same sensors, I2C moved from GPIO21/22 to GPIO21/20, 1-Wire from GPIO19 to GPIO3; own name and flat/test39 topics during the test
+# Larry, 20270102, pins moved to those of the planned super mini carrier board: I2C from GPIO21/20 to GPIO3/4 (SDA/SCL), 1-Wire from GPIO3 to GPIO10
 
 #? To turn it into esp32-39 in the attic: devicename esp32-39, room Attic, mqtt_location home, mqtt_room attic, then this file replaces 2_PROD/esp32-39_Attic.yaml
 # ! run with this command: esphome run 1_UAT/esp32-39f_Test39.yaml --device esp32-39f.nam
 # here are default values if those are not given via command line
 substitutions:
   devices: "Temperature and Humidity via SHT30 probe, Temperature, Humidity and Pressure via BME280, Illuminance via BH1750, Temperature via DS18B20"
-  version: "20261229"
+  version: "20270102"
   fast_connect: false  # no saved BSSID, the SDK re-picks the AP on every connect
 
   # required by ../includes/board_esp32_variant.yaml script
@@ -39,8 +40,8 @@ substitutions:
 
 # Include interfaces needed
 <<: !include {file: ../interfaces/debug.yaml, vars: {update_interval: "5s"}}
-<<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO21", scl: "GPIO20"}}
-<<: !include {file: ../interfaces/one_wire.yaml, vars: {wire_id: "ow_a", gpio: "GPIO3"}}
+<<: !include {file: ../interfaces/i2c.yaml, vars: {bus_id: "bus_a", sda: "GPIO3", scl: "GPIO4"}}
+<<: !include {file: ../interfaces/one_wire.yaml, vars: {wire_id: "ow_a", gpio: "GPIO10"}}
 
 packages:
   diagnostics: !include ../includes/set_diagnostics.yaml
