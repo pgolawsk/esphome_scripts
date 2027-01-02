@@ -123,6 +123,8 @@ No 2026.10.2 static baselines exist for ESP32 except Salon (% only, from `ESPHOM
 | 2026-12-23 | **2026.12.2** | esp32-39 Attic | config as in the repo | 56 881 B (31.5%) | 1 067 932 B (58.2%) | compile only, **not flashed** |
 | 2026-12-23 | **2026.12.2** | `0_DEV/esp32_dev.yaml` | config as in the repo | 56 425 B (31.2%) | 1 084 976 B (59.1%) | compile only, **not flashed** |
 | 2026-12-29 | **2026.12.2** | esp32-39f Test39 (`1_UAT/esp32-39f_Test39.yaml`, ESP32-C3 super mini plus, sensors of esp32-39 Attic) | ESP-IDF, full diagnostics package, `fast_connect: false`, default TX power, no `flash_chip` (hash 0xf27de866) | 116 162 B (36.2% of 321 296) | 1 132 212 B (61.7% of 1 835 008) | compile only, **not flashed** |
+| 2027-01-02 | **2026.12.3** | esp32-39f Test39 | as above, I2C moved to GPIO3/4, 1-Wire to GPIO10 (hash 0x07cc8c7e) | 116 162 B (36.2%) | 1 132 236 B (61.7%) | **flashed over USB**; free heap 176 024 B, max block 114 688 B, sensors not connected |
+| 2027-01-02 | **2026.12.3** | esp32-39f Test39 | as above + RGB LED (`lights/led_rgb.yaml`, hash 0x3a537927) | 119 024 B (37.0%) | 1 179 112 B (64.3%) | **flashed over USB**; free heap 171 540 B, max block 114 688 B with all sensors connected |
 
 ## Runtime heap (flashed devices)
 
