@@ -61,6 +61,24 @@ No secrets, IPs or MACs; SSID and AP names are fine.
 - Both SHT30 sit in the plant's automation cabinet (insulated, acoustic foam, looks sealed). Medians over 20 h: garden 6.6 °C / 96 %, cabinet (0x44) 12.9 °C / 56 %, ESP enclosure (0x45) 15.2 °C / 47 %; the cabinet warms ~2.5 °C in each blower-off block. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus, placement from Pawelo]`
 - Dew point inside (~3.5 °C) was below the garden's (~6.7 °C): either the foam buffers moisture or the one-point RH offsets are off; not proven. Pawelo decided not to check further: read RH here as a trend, not an exact value. `[OURS 2026-12-22 · ESPHome 2026.11.3 · Prometheus, Pawelo]`
 
+### ESP32-C3 super mini plus — esp32-39f (`1_UAT/esp32-39f_Test39.yaml`, flat desk, IPEX external antenna)
+
+**Switching to the IPEX antenna** (photo: `pinouts/esp32-c3-super-mini-plus-ipex-antenna-bridge.jpg`)
+
+- As delivered only the ceramic antenna is connected; the IPEX signal pin ends at a free pad (X). There is no 0 ohm resistor to move: bridge X to the feed pad of the ceramic antenna (2) with solder. `[OURS 2027-01-02 · ESPHome 2026.12.3 · photos, Pawelo]`
+- Pad G right next to the bridge is ground: do not touch it with solder. A is an empty pad on the antenna line, B is a series part of that line; leave both. `[OURS 2027-01-02 · ESPHome 2026.12.3 · continuity test, Pawelo]`
+- Continuity before soldering, USB unplugged: X to IPEX centre pin yes, A to 2 yes, G to GND yes, X to GND no, X to 2 no. After soldering: X to 2 yes, X to GND must stay open. `[OURS 2027-01-02 · ESPHome 2026.12.3 · before: measured by Pawelo; after: expected values, his result not recorded]`
+- RSSI on channel 11, same desk, about 1 min per step: `[OURS 2027-01-02 · ESPHome 2026.12.3 · /metrics]`
+
+| State | RSSI |
+|---|---|
+| As delivered, ceramic only | −65 dBm |
+| X bridged to 2, nothing in the IPEX | −61…−62 dBm |
+| X bridged to 2, antenna in the IPEX, ceramic still on the board | −49…−51 dBm |
+
+- So the external antenna gives 10–12 dB over the bridged board without it, and the ceramic one can stay. Removing the ceramic antenna was not tried. The 3–4 dB between the first two rows may be placement only. `[OURS 2027-01-02 · ESPHome 2026.12.3 · /metrics]`
+- WS2812 RGB LED on GPIO8 works, as on esp32-07 (blue checked). `[OURS 2027-01-02 · ESPHome 2026.12.3 · 3931c3d, Pawelo]`
+
 ### ESP32-C3 — esp32-36 (`2_PROD/esp32-36_Garage_Gate.yaml`, garage)
 
 - Same Toyota trip: −72.5 dBm before, −79.9 without the car, −75.0 after it came back. Not explained (the car may reflect the signal); all levels are fine for this device. `[OURS 2026-12-21 · ESPHome 2026.11.3 · Prometheus]`
