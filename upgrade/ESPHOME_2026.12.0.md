@@ -1,6 +1,8 @@
 # ESPHome 2026.12.0 — Upgrade Impact for esphome_scripts
 
-Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20).
+Covers changes from **2026.11.3** to **2026.12.2** (2026.12.0 plus patch releases 2026.12.1, 2026.12.2 of 2026-12-20; 2026.12.3 of 2026-12-29, see the note below).
+
+> **2026.12.3 (added 2027-01-02):** installed in `.venv` on pMacM5 only; flashed so far only to esp32-39f. Fixes, no breaking change in the release notes. Relevant here: ESP8266 crash when the fallback AP is turned off (#24860), ESP8266 UART TX idle level at boot (#24643), roaming compares with the stronger reading (#24709). In `esphome-overrides/` both `.upstream` snapshots differ from the installed headers; `refresh.sh` was not run (Pump stays on its own 2026.5.3 checkout).
 
 > **Installed version:** 2026.12.2 in `.venv` on pMacM1e since 2026-12-23 (was 2026.8.2 there). pMacM5 has it too (checked 2026-12-28). **Flashed so far: esp12f-11, -15, -21, -25 (2026-12-23), esp12f-10 (2026-12-28); esp32-05, -06, -07, -14, -36 and the flat devices esp32-30, -32, -36f, esp12f-26f (2026-12-28).**
 > **Sources:** changelog source in `esphome/esphome-docs` (`src/content/docs/changelog/2026.12.0.mdx`), GitHub release notes for 12.1 and 12.2, and the descriptions of PRs #22127, #23400, #23444, #21892, #22994.
