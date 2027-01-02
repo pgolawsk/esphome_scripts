@@ -8,6 +8,7 @@
 ###
 # FLUX, 20261229, created from 2_PROD/esp32-39_Attic.yaml for an ESP32-C3 super mini plus (same board type as esp32-07): same sensors, I2C moved from GPIO21/22 to GPIO21/20, 1-Wire from GPIO19 to GPIO3; own name and flat/test39 topics during the test
 # Larry, 20270102, pins moved to those of the planned super mini carrier board: I2C from GPIO21/20 to GPIO3/4 (SDA/SCL), 1-Wire from GPIO3 to GPIO10
+# FLUX, 20270102, added the on-board RGB LED (WS2812 on GPIO8), same as esp32-07
 
 #? To turn it into esp32-39 in the attic: devicename esp32-39, room Attic, mqtt_location home, mqtt_room attic, then this file replaces 2_PROD/esp32-39_Attic.yaml
 # ! run with this command: esphome run 1_UAT/esp32-39f_Test39.yaml --device esp32-39f.nam
@@ -75,6 +76,10 @@ sensor:
 
   # Illuminance sensor
   - !include {file: ../sensors/lux_bh1750.yaml, vars: {ix: "", bus_id: "bus_a", address: "0x23"}}
+
+light:
+  # LED RGB (C3 supermini plus, WS2812 on GPIO8)
+  - !include {file: ../lights/led_rgb.yaml, vars: {ix: "", gpio: "GPIO8", entity_category: "", rmt_symbols: 48}}  # note: rmt_symbols block size is 48 symbols on C3
 
 button:
   # Restart, safe mode and factory reset come from packages: diagnostics
